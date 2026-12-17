@@ -26,7 +26,7 @@ jobs:
           elan default leanprover/lean4:v4.36.0-rc2
           lean --version
 
-      - name: Check all thirteen Lean files (compile; fail on any sorry)
+      - name: Check all Lean files including DescentOSPriority (compile; fail on any sorry)
         run: |
           set -eo pipefail
           : > build.log
@@ -34,4 +34,9 @@ jobs:
             echo "== $f"
             lean "$f" 2>&1 | tee -a build.log
           done
+          echo "== DescentOSPriority.lean (imports DescentOS) =="
+          lean -o DescentOS.olean DescentOS.lean
+          export LEAN_PATH=.
+          time lean DescentOSPriority.lean 2>&1 | tee -a build.log
           ! grep -q "declaration uses 'sorry'" build.log
+          echo "ALL OK"
