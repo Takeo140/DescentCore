@@ -38,5 +38,10 @@ jobs:
           lean -o DescentOS.olean DescentOS.lean
           export LEAN_PATH=.
           time lean DescentOSPriority.lean 2>&1 | tee -a build.log
+          echo "== PhysAIKernel.lean =="
+          time lean PhysAIKernel.lean 2>&1 | tee -a build.log
           ! grep -q "declaration uses 'sorry'" build.log
           echo "ALL OK"
+
+      - name: Run Python tests
+        run: python3 -m unittest discover -s tests -v
