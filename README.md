@@ -3,9 +3,9 @@ DescentCore
 
 The descent core, and everything that stands on it — in one repository.
 
-Ten self-contained Lean 4 files (core Lean only, no Mathlib): the first four are rungs built on the last, each complete on its own, plus six standalone companion files:
+Sixteen self-contained Lean 4 files (core Lean only, no Mathlib): the first four are rungs built on the last, each complete on its own, plus twelve standalone companion files:
 
-## The ten files
+## The sixteen files
 
 - **`DescentCore.lean` — the kernel.** For any *descent system* — a step function with a natural-number energy that strictly decreases until it reaches zero — termination within the initial energy and the attractor property (the reached state is a rest state the orbit never leaves) are proved once, as theorems, for all such systems.
 - **`UniversalCore.lean` — the universal machine.** A universal register machine (`inc`, `dec`-with-jump, `jmp`, `halt`; unbounded natural registers) on the kernel: any program carrying a measure that decreases between non-halting states is proved to halt within `μ s + 1` steps and rest there (`machine_halts`), with a verified end-to-end example (`progZero`).
@@ -19,6 +19,8 @@ Ten self-contained Lean 4 files (core Lean only, no Mathlib): the first four are
 - **`NewComputer.lean` — a blueprint for a computer that computes by descent.** One of the 2026 blueprints named in `DescentCore.lean`, written as code: a computation is a loaded state carrying a natural-number energy, the machine steps while the energy strictly falls, and the answer is read off the rest state it lands on — halting is a property of the design, proved from the restated descent kernel (termination within the energy bound, the attractor readout). The worked design is the Euclidean machine: two registers, one Euclidean step at a time, energy `a + 2b` off the rest states; for it the full specification is a theorem, `compute euclidMachine (a, b) = Nat.gcd a b` for all inputs. A blueprint, not a hardware implementation: what is proved is that the design carries its guarantees. Companion executable `new_computer.py` cross-checks the design against `math.gcd`.
 - **`NewAI.lean` — a blueprint for a self-improving system.** Also one of the 2026 blueprints named in `DescentCore.lean`. Where `RSI.lean` develops a concrete self-improver, this file states the design interface: a builder supplies an `improve` operator, a `defect`, and their own `spec` for a finished state, under the conditions that `improve` strictly lowers a positive defect and fixes defect-zero states. Any such design inherits the proved guarantees: settling into a `spec` state within `defect` rounds, the settled state as a fixed point that further rounds never move, monotonicity of the defect, and closure under self-acceleration (`n` accelerated rounds equal `2n` original rounds). The worked design is a self-correcting weight vector — repeatedly halving every weight — whose settled vector is proved to be all zeros. The blueprint guarantees the settling, not the meaning of the `spec`. Companion executable `new_ai.py` checks the same properties.
 
+- **`PhysAIKernel.lean` — a proof-verified physical AI kernel interface.** The sensor–predict–control–safety contract, with companion executable `physai_kernel.py`, specification `PhysAIKernel-SPEC.md`, and tests in `tests/`.
+
 ## Honest scope
 
 - The Turing completeness of the register-machine model itself is the classical result and is not re-proved here; what is proved is the halting guarantee for measured programs.
@@ -28,7 +30,7 @@ Ten self-contained Lean 4 files (core Lean only, no Mathlib): the first four are
 ## Verification
 
 - Lean 4 (core only), no Mathlib, no `sorry`. `#print axioms` on the main theorems of the first six files and of `NewComputer.lean` and `NewAI.lean` reports only `[propext, Quot.sound]`; the theorems of `LinearCore.lean` and `PolyCore.lean` report `[propext, Classical.choice, Quot.sound]`.
-- CI compiles all ten files and fails if any `sorry` warning appears.
+- CI compiles all sixteen files and fails if any `sorry` warning appears.
 
 ## License
 
