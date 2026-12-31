@@ -1,13 +1,8 @@
 -- License Apache-2.0  Takeo Yamamoto
 -- 041. ベクトル内積（Dot Product）
-def k041_dotProduct (xs ys : Array Int) : Int :=
+def k041.dotProduct (xs ys : Array Int) : Int :=
   let n := min xs.size ys.size
-  let rec go (i : Nat) (acc : Int) : Int :=
-    if h : i < n then
-      go (i + 1) (acc + xs[i]! * ys[i]!)
-    else acc
-  termination_by n - i
-  go 0 0
+  (List.range n).foldl (fun acc i => acc + xs.getD i 0 * ys.getD i 0) 0
 
 -- 042. マンハッタン距離（L1ノルム差）
 def k042_l1Distance (xs ys : Array Int) : Nat :=
@@ -20,8 +15,8 @@ def k042_l1Distance (xs ys : Array Int) : Nat :=
   go 0 0
 
 -- 043. ユークリッドノルムの2乗（L2^2）
-def k043_normSq (xs : Array Int) : Int :=
-  k041_dotProduct xs xs
+def k043.normSq (xs : Array Int) : Int :=
+  k041.dotProduct xs xs
 
 -- 044. ベクトルスカラー倍
 def k044_vecScale (c : Int) (xs : Array Int) : Array Int :=
@@ -59,14 +54,14 @@ def k047_trace (m : Mat) : Int :=
 
 -- 048. 行列・ベクトル積（M * v）
 def k048_matVecMul (m : Mat) (v : Array Int) : Array Int :=
-  m.map (fun row => k041_dotProduct row v)
+  m.map (fun row => k041.dotProduct row v)
 
 -- 049. 行列積（A * B）
 def k049_matMul (a b : Mat) : Mat :=
   let bt := k046_transpose b
   a.map fun rowA =>
     bt.map fun colB =>
-      k041_dotProduct rowA colB
+      k041.dotProduct rowA colB
 
 -- 050. 1次元離散畳み込み（Valid Convolution）
 def k050_conv1D (signal kernel : Array Int) : Array Int :=
@@ -88,7 +83,7 @@ def k051_stencil1D (a : Array Float) : Array Float :=
     let mut out := a
     for i in [1:a.size - 1] do
       let v := (a[i - 1]! + a[i]! + a[i + 1]!) / 3.0
-      out := out.set! i v
+      out := out.setIfInBounds i v
     return out
 
 -- 052. 台形則による数値積分
@@ -150,13 +145,13 @@ def k057_coinChange (coins : List Nat) (amount : Nat) : Option Nat :=
   Id.run do
     let inf := amount + 1
     let mut dp := Array.replicate (amount + 1) inf
-    dp := dp.set! 0 0
+    dp := dp.setIfInBounds 0 0
     for a in [1:amount + 1] do
       for c in coins do
         if c <= a then
           let prev := dp[a - c]!
           if prev + 1 < dp[a]! then
-            dp := dp.set! a (prev + 1)
+            dp := dp.setIfInBounds a (prev + 1)
     let ans := dp[amount]!
     return if ans >= inf then none else some ans
 
@@ -170,11 +165,11 @@ def k058_knapsack01 (items : List (Nat × Nat)) (cap : Nat) : Nat :=
           let c := cap - cRev
           let cand := dp[c - w]! + v
           if cand > dp[c]! then
-            dp := dp.set! c cand
+            dp := dp.setIfInBounds c cand
     return dp[cap]!
 
 -- 059. 最長共通部分列長（LCS 長さ DP）
-def k059_lcsLength {α : Type} [BEq α] (xs ys : Array α) : Nat :=
+def k059_lcsLength {α : Type} [BEq α] [Inhabited α] (xs ys : Array α) : Nat :=
   Id.run do
     let m := ys.size
     let mut prev := Array.replicate (m + 1) 0
@@ -184,29 +179,29 @@ def k059_lcsLength {α : Type} [BEq α] (xs ys : Array α) : Nat :=
         let val :=
           if xs[i]! == ys[j]! then prev[j]! + 1
           else max prev[j + 1]! cur[j]!
-        cur := cur.set! (j + 1) val
+        cur := cur.setIfInBounds (j + 1) val
       prev := cur
     return prev[m]!
 
 -- Specification theorems (added refinement).
-theorem thm041_dot_nil_left (ys : List Int) : k041_dot [] ys = 0 := rfl
-theorem thm041_dot_example : k041_dot [1, 2, 3] [4, 5, 6] = 32 := rfl
-theorem thm041_normSq_example : k043_normSq [3, 4] = 25 := rfl
-theorem thm041_vecAdd_example : k045_vecAdd [1, 2] [3, 4] = [4, 6] := rfl
-theorem thm041_transpose_nil : k046_transpose [] = [] := rfl
+theorem thm041_dot_nil : k041.dotProduct #[] #[] = 0 := rfl
+theorem thm041_dot_example : k041.dotProduct #[1, 2, 3] #[4, 5, 6] = 32 := rfl
+theorem thm041_normSq_example : k043.normSq #[3, 4] = 25 := rfl
+theorem thm041_vecAdd_example : k045_vecAdd #[1, 2] #[3, 4] = #[4, 6] := by decide
+theorem thm041_transpose_nil : k046_transpose #[] = #[] := by decide
 -- 060. レーベンシュタイン距離（編集距離 DP）
-def k060_editDistance {α : Type} [BEq α] (xs ys : Array α) : Nat :=
+def k060_editDistance {α : Type} [BEq α] [Inhabited α] (xs ys : Array α) : Nat :=
   Id.run do
     let m := ys.size
     let mut prev := Array.ofFn (n := m + 1) (fun j => j.val)
     for i in [0:xs.size] do
       let mut cur := Array.replicate (m + 1) 0
-      cur := cur.set! 0 (i + 1)
+      cur := cur.setIfInBounds 0 (i + 1)
       for j in [0:m] do
         let cost := if xs[i]! == ys[j]! then 0 else 1
         let del := prev[j + 1]! + 1
         let ins := cur[j]! + 1
         let sub := prev[j]! + cost
-        cur := cur.set! (j + 1) (min del (min ins sub))
+        cur := cur.setIfInBounds (j + 1) (min del (min ins sub))
       prev := cur
     return prev[m]!

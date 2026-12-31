@@ -216,7 +216,7 @@ def k475_cykParse (g : CnfGrammar) (w : Array Char) : Bool :=
     for i in [0:n] do
       let ch := w[i]!
       let nts := g.unitRules.filterMap fun (a, c) => if c == ch then some a else none
-      table := table.set! 0 (table[0]!.set! i (nts.mergeSort (· ≤ ·)).eraseDups)
+      table := table.setIfInBounds 0 (table[0]!.setIfInBounds i (nts.mergeSort (· ≤ ·)).eraseDups)
     for len in [2:n + 1] do
       for i in [0:n - len + 1] do
         let mut cell : List Nat := []
@@ -226,7 +226,7 @@ def k475_cykParse (g : CnfGrammar) (w : Array Char) : Bool :=
           for (a, b, c) in g.binaryRules do
             if leftNTs.contains b && rightNTs.contains c && !cell.contains a then
               cell := a :: cell
-        table := table.set! len - 1!.set! i cell)
+        table := table.setIfInBounds (len - 1) ((table.getD (len - 1) #[]).setIfInBounds i cell)
     return table[n - 1]![0]!.contains g.startSym
 
 -- 476. FIRST 集合（文脈自由文法の先頭終端記号集合）計算カーネル
@@ -284,13 +284,13 @@ def k477_runDPDA (dpda : SimpleDPDA) (input : List Char) : Bool :=
         let charMatch := match inp with
           | [] => none
           | c :: cs =>
-            dpda.transitions.find? (fun t =>
-              t.state == st && t.inputChar == some c && t.stackTop == top) |>.map (fun t => (t, cs))
+            dpda.transitions.find? (fun (t : DpdaTrans) =>
+              t.state == st && t.inputChar == some c && t.stackTop == top) |>.map (fun (t : DpdaTrans) => (t, cs))
         match charMatch with
         | some (t, cs) => step t.nextState cs (t.pushSyms ++ restStk) f
         | none =>
           -- 2. ε 遷移を探索
-          match dpda.transitions.find? (fun t =>
+          match dpda.transitions.find? (fun (t : DpdaTrans) =>
             t.state == st && t.inputChar == none && t.stackTop == top) with
           | some t => step t.nextState inp (t.pushSyms ++ restStk) f
           | none => inp.isEmpty && dpda.acceptStates.contains st
@@ -324,7 +324,7 @@ def k479_kmpPrefixTable (pat : Array Char) : Array Nat :=
         j := pi[j - 1]!
       if pat[i]! == pat[j]! then
         j := j + 1
-      pi := pi.set! i j
+      pi := pi.setIfInBounds i j
     return pi
 
 -- Specification theorems (added refinement).

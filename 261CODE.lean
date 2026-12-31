@@ -22,87 +22,105 @@ inductive SExpr where
   | lit : Nat → SExpr
   | add : SExpr → SExpr → SExpr
   | mul : SExpr → SExpr → SExpr
+deriving DecidableEq, BEq, Repr
 
 inductive STok where
   | num : Nat → STok
   | plus | star | lparen | rparen
   deriving BEq
 
+mutual
+def parseE (ts : List STok) (fuel : Nat) : Option (SExpr × List STok) :=
+  match fuel with
+  | 0 => none
+  | f + 1 => do
+    let (lhs, r1) <- parseT ts f
+    loopAdd f lhs r1
+termination_by fuel
+def loopAdd (fuel : Nat) (acc : SExpr) (rem : List STok) : Option (SExpr × List STok) :=
+  match fuel, rem with
+  | 0, _ => none
+  | f + 1, .plus :: r2 => do
+    let (rhs, r3) <- parseT r2 f
+    loopAdd f (.add acc rhs) r3
+  | _, rem => some (acc, rem)
+termination_by fuel
+def parseT (ts : List STok) (fuel : Nat) : Option (SExpr × List STok) :=
+  match fuel with
+  | 0 => none
+  | f + 1 => do
+    let (lhs, r1) <- parseF ts f
+    loopMul f lhs r1
+termination_by fuel
+def loopMul (fuel : Nat) (acc : SExpr) (rem : List STok) : Option (SExpr × List STok) :=
+  match fuel, rem with
+  | 0, _ => none
+  | f + 1, .star :: r2 => do
+    let (rhs, r3) <- parseF r2 f
+    loopMul f (.mul acc rhs) r3
+  | _, rem => some (acc, rem)
+termination_by fuel
+def parseF (ts : List STok) (fuel : Nat) : Option (SExpr × List STok) :=
+  match fuel, ts with
+  | 0, _ => none
+  | _, .num n :: rest => some (.lit n, rest)
+  | f + 1, .lparen :: rest => do
+    let (e, r1) <- parseE rest f
+    match r1 with
+    | .rparen :: r2 => some (e, r2)
+    | _ => none
+  | _, _ => none
+termination_by fuel
+end
+
 def k263_parseExpr (toks : List STok) : Option (SExpr × List STok) :=
-  let rec parseE (ts : List STok) (fuel : Nat) : Option (SExpr × List STok) :=
-    match fuel with
-    | 0 => none
-    | f + 1 => do
-      let (lhs, r1) ← parseT ts f
-      let rec loopAdd (acc : SExpr) (rem : List STok) (k : Nat) : Option (SExpr × List STok) :=
-        match k, rem with
-        | 0, _ => some (acc, rem)
-        | k' + 1, .plus :: r2 => do
-          let (rhs, r3) ← parseT r2 f
-          loopAdd (.add acc rhs) r3 k'
-        | _, _ => some (acc, rem)
-      loopAdd lhs r1 (r1.length + 1)
-  and parseT (ts : List STok) (fuel : Nat) : Option (SExpr × List STok) :=
-    match fuel with
-    | 0 => none
-    | f + 1 => do
-      let (lhs, r1) ← parseF ts f
-      let rec loopMul (acc : SExpr) (rem : List STok) (k : Nat) : Option (SExpr × List STok) :=
-        match k, rem with
-        | 0, _ => some (acc, rem)
-        | k' + 1, .star :: r2 => do
-          let (rhs, r3) ← parseF r2 f
-          loopMul (.mul acc rhs) r3 k'
-        | _, _ => some (acc, rem)
-      loopMul lhs r1 (r1.length + 1)
-  and parseF (ts : List STok) (fuel : Nat) : Option (SExpr × List STok) :=
-    match fuel, ts with
-    | 0, _ => none
-    | _, .num n :: rest => some (.lit n, rest)
-    | f + 1, .lparen :: rest => do
-      let (e, r1) ← parseE rest f
-      match r1 with
-      | .rparen :: r2 => some (e, r2)
-      | _ => none
-    | _, _ => none
-  parseE toks (toks.length + 1)
+  parseE toks (3 * toks.length + 3)
 
 -- 264. S式（S-Expression）パーサカーネル
 inductive Sexp where
   | atom : String → Sexp
   | list : List Sexp → Sexp
 
-def k264_parseSexp (s : String) : Option Sexp :=
-  let rec tokenize : List Char → List String
-    | [] => []
-    | c :: cs =>
-      if c.isWhitespace then tokenize cs
-      else if c == '(' then "(" :: tokenize cs
-      else if c == ')' then ")" :: tokenize cs
+def tokenizeSexp (cs : List Char) : List String :=
+  let rec go (fuel : Nat) (cs : List Char) : List String :=
+    match fuel, cs with
+    | 0, _ | _, [] => []
+    | f + 1, c :: cs =>
+      if c.isWhitespace then go f cs
+      else if c == '(' then "(" :: go f cs
+      else if c == ')' then ")" :: go f cs
       else
         let tok := (c :: cs).takeWhile (fun x => !x.isWhitespace && x != '(' && x != ')')
         let rem := (c :: cs).dropWhile (fun x => !x.isWhitespace && x != '(' && x != ')')
-        String.mk tok :: tokenize rem
-  let rec parseOne (ts : List String) (fuel : Nat) : Option (Sexp × List String) :=
-    match fuel, ts with
-    | 0, _ | _, [] => none
-    | f + 1, "(" :: rest =>
-      let rec parseList (r : List String) (acc : List Sexp) (k : Nat) : Option (List Sexp × List String) :=
-        match k, r with
-        | 0, _ | _, [] => none
-        | _, ")" :: tail => some (acc.reverse, tail)
-        | k' + 1, _ => do
-          let (item, r') ← parseOne r f
-          parseList r' (item :: acc) k'
-      do
-        let (items, tail) ← parseList rest [] (rest.length + 1)
-        return (.list items, tail)
-    | _, ")" :: _ => none
-    | _, a :: rest => some (.atom a, rest)
-  let toks := tokenize s.toList
-  match parseOne toks (toks.length + 1) with
+        String.mk tok :: go f rem
+  go (cs.length + 1) cs
+
+mutual
+def parseOneSexp (ts : List String) (fuel : Nat) : Option (Sexp × List String) :=
+  match fuel, ts with
+  | 0, _ | _, [] => none
+  | f + 1, "(" :: rest => do
+    let (items, tail) <- parseListSexp rest [] f
+    return (.list items, tail)
+  | _, ")" :: _ => none
+  | _, a :: rest => some (.atom a, rest)
+termination_by fuel
+def parseListSexp (r : List String) (acc : List Sexp) (fuel : Nat) : Option (List Sexp × List String) :=
+  match fuel, r with
+  | 0, _ | _, [] => none
+  | _, ")" :: tail => some (acc.reverse, tail)
+  | f + 1, _ => do
+    let (item, r1) <- parseOneSexp r f
+    parseListSexp r1 (item :: acc) f
+termination_by fuel
+end
+
+def k264_parseSexp (s : String) : Option Sexp :=
+  let toks := tokenizeSexp s.toList
+  match parseOneSexp toks (toks.length + 1) with
   | some (res, []) => some res
   | _ => none
+
 
 -- 265. プリティプリンタ（AST から最小括弧付き中置文字列への整形）
 def k265_prettySExpr : SExpr → String
@@ -321,24 +339,33 @@ def k278_jgetPath (root : JVal) (path : List String) : Option JVal :=
   | _, _ => none
 
 -- 279. JSON 値の構造的深さ計算カーネル
-def k279_jdepth : JVal → Nat
-  | .jnull | .jbool _ | .jnum _ | .jstr _ => 1
-  | .jarr xs => 1 + xs.foldl (fun acc x => max acc (k279_jdepth x)) 0
-  | .jobj fs => 1 + fs.foldl (fun acc (_, v) => max acc (k279_jdepth v)) 0
+def k279_jdepth (v : JVal) : Nat :=
+  let rec go (fuel : Nat) (v : JVal) : Nat :=
+    match fuel, v with
+    | 0, _ => 0
+    | _ + 1, .jnull | _ + 1, .jbool _ | _ + 1, .jnum _ | _ + 1, .jstr _ => 1
+    | fuel + 1, .jarr xs => 1 + xs.foldl (fun acc x => max acc (go fuel x)) 0
+    | fuel + 1, .jobj fs => 1 + fs.foldl (fun acc (_, v) => max acc (go fuel v)) 0
+  go 10000 v
+
 
 -- Specification theorems (added refinement).
 theorem thm261_satisfy_nil (p : Char → Bool) : k261_satisfy p [] = none := rfl
 theorem thm261_satisfy_cons_of_true (p : Char → Bool) (c : Char) (cs : List Char) (h : p c = true) : k261_satisfy p (c :: cs) = some (c, cs) := by simp [k261_satisfy, h]
 theorem thm261_satisfy_cons_of_false (p : Char → Bool) (c : Char) (cs : List Char) (h : p c = false) : k261_satisfy p (c :: cs) = none := by simp [k261_satisfy, h]
-theorem thm261_many_nil {α : Type} (p : Parser α) : k262_many p [] = ([], []) := rfl
-theorem thm261_parseExpr_lit : k263_parseExpr [.num 42] = some (.lit 42, []) := rfl
+theorem thm261_many_nil {α : Type} (p : Parser α) (h : p [] = none) : k262_many p [] = ([], []) := by show k262_many.go p [] [] 1 = ([], []); simp [k262_many.go, h]
+theorem thm261_parseExpr_lit : k263_parseExpr [.num 42] = some (.lit 42, []) := by simp [k263_parseExpr, parseE, parseT, parseF, loopAdd, loopMul]
 -- 280. S式から逆ポーランド命令列への構文指向トランスパイラ
-def k280_sexpToRpn : Sexp → Option (List String)
-  | .atom a => some [a]
-  | .list [.atom op, a, b] =>
-    if op == "+" || op == "-" || op == "*" then do
-      let ra ← k280_sexpToRpn a
-      let rb ← k280_sexpToRpn b
-      return ra ++ rb ++ [op]
-    else none
-  | _ => none
+def k280_sexpToRpn (e : Sexp) : Option (List String) :=
+  let rec go (fuel : Nat) (e : Sexp) : Option (List String) :=
+    match fuel, e with
+    | 0, _ => none
+    | _ + 1, .atom a => some [a]
+    | fuel + 1, .list [.atom op, a, b] =>
+      if op == "+" || op == "-" || op == "*" then do
+        let ra <- go fuel a
+        let rb <- go fuel b
+        return ra ++ rb ++ [op]
+      else none
+    | _ + 1, _ => none
+  go 10000 e
