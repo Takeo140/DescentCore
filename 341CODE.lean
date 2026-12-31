@@ -70,7 +70,7 @@ def k343_covarianceScaled (scale : Int) (xs ys : Array Int) : Int :=
 def k344_pearsonRSquaredScaled (scale : Int) (xs ys : Array Int) : Int :=
   let nNat := min xs.size ys.size
   if nNat == 0 then 0
-  else
+  else Id.run do
     let n := Int.ofNat nNat
     let mut sx : Int := 0
     let mut sy : Int := 0
@@ -87,7 +87,7 @@ def k344_pearsonRSquaredScaled (scale : Int) (xs ys : Array Int) : Int :=
       dxx := dxx + dx * dx
       dyy := dyy + dy * dy
     let denom := dxx * dyy
-    if denom == 0 then 0 else (num * num * scale) / denom
+    return if denom == 0 then 0 else (num * num * scale) / denom
 
 -- 345. Zスコア標準化（スケーリング係数 scale 付き: scale * (x_i - μ) / σ）
 def k345_zScoreScaled (scale : Int) (xs : Array Int) : Array Int :=

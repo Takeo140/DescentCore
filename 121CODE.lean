@@ -1,38 +1,43 @@
 -- License Apache-2.0  Takeo Yamamoto
 -- 121. 二分探索（昇順配列から一致インデックスを返す）
 def k121_binarySearch (xs : Array Int) (target : Int) : Option Nat :=
-  let rec go (lo hi : Nat) : Option Nat :=
-    if h : lo < hi then
-      let mid := lo + (hi - lo) / 2
-      let v := xs[mid]!
-      if v == target then some mid
-      else if v < target then go (mid + 1) hi
-      else go lo mid
-    else none
-  termination_by hi - lo
-  go 0 xs.size
+  let rec go (fuel lo hi : Nat) : Option Nat :=
+    match fuel with
+    | 0 => none
+    | fuel + 1 =>
+      if lo < hi then
+        let mid := lo + (hi - lo) / 2
+        if xs.getD mid 0 == target then some mid
+        else if xs.getD mid 0 < target then go fuel (mid + 1) hi
+        else go fuel lo mid
+      else none
+  go (xs.size + 1) 0 xs.size
 
 -- 122. 下限探索（lower_bound: target 以上の最初のインデックス）
 def k122_lowerBound (xs : Array Int) (target : Int) : Nat :=
-  let rec go (lo hi : Nat) : Nat :=
-    if h : lo < hi then
-      let mid := lo + (hi - lo) / 2
-      if xs[mid]! < target then go (mid + 1) hi
-      else go lo mid
-    else lo
-  termination_by hi - lo
-  go 0 xs.size
+  let rec go (fuel lo hi : Nat) : Nat :=
+    match fuel with
+    | 0 => lo
+    | fuel + 1 =>
+      if lo < hi then
+        let mid := lo + (hi - lo) / 2
+        if xs.getD mid 0 < target then go fuel (mid + 1) hi
+        else go fuel lo mid
+      else lo
+  go (xs.size + 1) 0 xs.size
 
 -- 123. 上限探索（upper_bound: target より大きい最初のインデックス）
 def k123_upperBound (xs : Array Int) (target : Int) : Nat :=
-  let rec go (lo hi : Nat) : Nat :=
-    if h : lo < hi then
-      let mid := lo + (hi - lo) / 2
-      if xs[mid]! ≤ target then go (mid + 1) hi
-      else go lo mid
-    else lo
-  termination_by hi - lo
-  go 0 xs.size
+  let rec go (fuel lo hi : Nat) : Nat :=
+    match fuel with
+    | 0 => lo
+    | fuel + 1 =>
+      if lo < hi then
+        let mid := lo + (hi - lo) / 2
+        if xs.getD mid 0 ≤ target then go fuel (mid + 1) hi
+        else go fuel lo mid
+      else lo
+  go (xs.size + 1) 0 xs.size
 
 -- 124. ソート済み配列における特定値の出現回数カウント
 def k124_countSorted (xs : Array Int) (target : Int) : Nat :=
@@ -153,15 +158,17 @@ def k136_overlaps (a b : Interval) : Bool :=
 -- 137. オーバーラップする閉区間リストの統合（Interval Merging）
 def k137_mergeIntervals (ivs : List Interval) : List Interval :=
   let sorted := ivs.mergeSort (fun a b => a.lo ≤ b.lo)
-  let rec go : List Interval → List Interval
-    | [] => []
-    | [x] => [x]
-    | x :: y :: rest =>
+  let rec go (fuel : Nat) (xs : List Interval) : List Interval :=
+    match fuel, xs with
+    | _, [] => []
+    | _, [x] => [x]
+    | 0, x :: _ => [x]
+    | fuel + 1, x :: y :: rest =>
       if y.lo ≤ x.hi then
-        go ({ lo := x.lo, hi := max x.hi y.hi } :: rest)
+        go fuel ({ lo := x.lo, hi := max x.hi y.hi } :: rest)
       else
-        x :: go (y :: rest)
-  go sorted
+        x :: go fuel (y :: rest)
+  go sorted.length sorted
 
 -- 138. 貪欲法による最大非重複区間スケジューリング（終了時刻昇順）
 def k138_scheduleMaxNonOverlapping (ivs : List Interval) : List Interval :=
@@ -187,8 +194,8 @@ def k139_inversionCount (xs : Array Int) : Nat :=
     return cnt
 
 -- Specification theorems (added refinement).
-theorem thm121_binarySearch_empty (target : Int) : k121_binarySearch #[] target = none := by simp [k121_binarySearch]
-theorem thm121_lowerBound_empty (target : Int) : k122_lowerBound #[] target = 0 := by simp [k122_lowerBound]
+theorem thm121_binarySearch_empty (target : Int) : k121_binarySearch #[] target = none := by rfl
+theorem thm121_lowerBound_empty (target : Int) : k122_lowerBound #[] target = 0 := by rfl
 theorem thm121_quickSort_example : k125_quickSort [3, 1, 2, 1] = [1, 1, 2, 3] := rfl
 theorem thm121_kthSmallest_example : k126_kthSmallest [3, 1, 2] 1 = some 2 := rfl
 theorem thm121_dedupSorted_example : k127_dedupSorted [1, 1, 2, 2, 3] = [1, 2, 3] := rfl

@@ -36,11 +36,13 @@ def k247_clz64 (x : UInt64) : Nat :=
 
 -- 248. 末尾ゼロビット数カウント（CTZ: Count Trailing Zeros, 64bit）
 def k248_ctz64 (x : UInt64) : Nat :=
-  let rec go (idx acc : Nat) : Nat :=
-    if idx >= 64 then acc
-    else if ((x >>> idx.toUInt64) &&& 1) == 1 then acc
-    else go (idx + 1) (acc + 1)
-  go 0 0
+  let rec go (fuel idx acc : Nat) : Nat :=
+    match fuel with
+    | 0 => acc
+    | fuel + 1 => if idx >= 64 then acc
+      else if ((x >>> idx.toUInt64) &&& 1) == 1 then acc
+      else go fuel (idx + 1) (acc + 1)
+  go 65 0 0
 
 -- 249. 64bit ビット列の左右反転（Bit Reversal）
 def k249_bitReverse64 (x : UInt64) : UInt64 :=
@@ -60,10 +62,12 @@ def k250_toGray64 (n : UInt64) : UInt64 :=
 
 -- 251. グレイコード逆変換（グレイ符号 → バイナリ）
 def k251_fromGray64 (g : UInt64) : UInt64 :=
-  let rec go (shift : UInt64) (acc : UInt64) : UInt64 :=
-    if shift >= 64 then acc
-    else go (shift <<< 1) (acc ^^^ (acc >>> shift))
-  go 1 g
+  let rec go (fuel : Nat) (shift acc : UInt64) : UInt64 :=
+    match fuel with
+    | 0 => acc
+    | fuel + 1 => if shift >= 64 then acc
+      else go fuel (shift <<< 1) (acc ^^^ (acc >>> shift))
+  go 7 1 g
 
 -- 252. 2次元座標のモートン符号化（Z曲線ビットインターリーブ, 32bit×2 → 64bit）
 def k252_mortonEncode2D (x y : UInt32) : UInt64 :=
@@ -152,7 +156,7 @@ theorem thm241_bitTest64_out_of_range (mask : UInt64) : k244_bitTest64 mask 64 =
 theorem thm241_bitTest64_example : k244_bitTest64 8 3 = true := rfl
 theorem thm241_lowestSetBit64_zero : k245_lowestSetBit64 0 = 0 := rfl
 theorem thm241_clz64_one : k247_clz64 1 = 63 := rfl
-theorem thm241_ctz64_eight : k248_ctz64 8 = 3 := rfl
+theorem thm241_ctz64_eight : k248_ctz64 8 = 3 := by decide
 -- 260. LEB128 バイト列のデコード（消費バイト数付き）
 def k260_decodeULEB128 (bytes : List UInt8) : Option (Nat × List UInt8) :=
   let rec go (bs : List UInt8) (shift acc fuel : Nat) : Option (Nat × List UInt8) :=

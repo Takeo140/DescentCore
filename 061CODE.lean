@@ -242,16 +242,20 @@ def k073_evalProp (val : String → Bool) : PropF → Bool
   | .imp p q => !(k073_evalProp val p) || k073_evalProp val q
 
 -- 074. 命題論理式の否定標準形（NNF）変換カーネル
-def k074_toNNF : PropF → PropF
-  | .atom x => .atom x
-  | .and p q => .and (k074_toNNF p) (k074_toNNF q)
-  | .or p q => .or (k074_toNNF p) (k074_toNNF q)
-  | .imp p q => k074_toNNF (.or (.not p) q)
-  | .not (.atom x) => .not (.atom x)
-  | .not (.not p) => k074_toNNF p
-  | .not (.and p q) => .or (k074_toNNF (.not p)) (k074_toNNF (.not q))
-  | .not (.or p q) => .and (k074_toNNF (.not p)) (k074_toNNF (.not q))
-  | .not (.imp p q) => .and (k074_toNNF p) (k074_toNNF (.not q))
+mutual
+def k074_toNNF : PropF -> PropF
+  | .atom s => .atom s
+  | .not p => k074_toNNFNeg p
+  | .and a b => .and (k074_toNNF a) (k074_toNNF b)
+  | .or a b => .or (k074_toNNF a) (k074_toNNF b)
+  | .imp a b => .or (k074_toNNFNeg a) (k074_toNNF b)
+def k074_toNNFNeg : PropF -> PropF
+  | .atom s => .not (.atom s)
+  | .not p => k074_toNNF p
+  | .and a b => .or (k074_toNNFNeg a) (k074_toNNFNeg b)
+  | .or a b => .and (k074_toNNFNeg a) (k074_toNNFNeg b)
+  | .imp a b => .and (k074_toNNF a) (k074_toNNFNeg b)
+end
 
 -- 075. 一階項の単一化（Unification）カーネル
 inductive Term where
@@ -311,7 +315,7 @@ structure VMState where
 
 def k076_stepVM (code : Array Instr) (st : VMState) : VMState :=
   if st.halted || st.pc >= code.size then { st with halted := true }
-  else match code[st.pc]! with
+  else match code.getD st.pc .halt with
     | .push v => { st with pc := st.pc + 1, stack := v :: st.stack }
     | .add =>
       match st.stack with

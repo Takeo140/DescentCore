@@ -239,7 +239,7 @@ def k439_burnsideOrbitCount {G X : Type} [BEq X] (groupElems : List G)
 theorem thm421_fpAdd_zero_modulus (a b : Nat) : k421_fpAdd 0 a b = 0 := rfl
 theorem thm421_fpAdd_comm (p a b : Nat) : k421_fpAdd p a b = k421_fpAdd p b a := by unfold k421_fpAdd; split <;> simp [Nat.add_comm]
 theorem thm421_fpMul_comm (p a b : Nat) : k423_fpMul p a b = k423_fpMul p b a := by unfold k423_fpMul; split <;> simp [Nat.mul_comm]
-theorem thm421_fpAdd_lt (p a b : Nat) (hp : 0 < p) : k421_fpAdd p a b < p := by unfold k421_fpAdd; simp [hp, Nat.mod_lt _ hp]
+theorem thm421_fpAdd_lt (p a b : Nat) (hp : 0 < p) : k421_fpAdd p a b < p := by unfold k421_fpAdd; split <;> simp_all [Nat.mod_lt]
 theorem thm421_modInv_small_modulus (m a : Nat) (h : m ≤ 1) : k425_modInv m a = none := by simp [k425_modInv, h]
 theorem thm421_modInv_example : k425_modInv 7 3 = some 5 := rfl
 -- 440. 乗積表（ケイリー表: Cayley Table）からの結合律・単位元・逆元検証カーネル

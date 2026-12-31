@@ -9,10 +9,12 @@ def k402_binomial (n r : Nat) : Nat :=
   if r > n then 0
   else
     let k := min r (n - r)
-    let rec go (i acc : Nat) : Nat :=
-      if i ≥ k then acc
-      else go (i + 1) ((acc * (n - i)) / (i + 1))
-    go 0 1
+    let rec go (fuel i acc : Nat) : Nat :=
+      match fuel with
+      | 0 => acc
+      | fuel + 1 => if i ≥ k then acc
+        else go fuel (i + 1) ((acc * (n - i)) / (i + 1))
+    go (k + 1) 0 1
 
 -- 403. カタラン数（Catalan Number C_n = (2n C n) / (n + 1)）
 def k403_catalan (n : Nat) : Nat :=
@@ -206,8 +208,8 @@ def k419_permUnrank (n rank : Nat) : Array Nat :=
 theorem thm401_factorial_succ (n : Nat) : k401_factorial (n + 1) = (n + 1) * k401_factorial n := rfl
 theorem thm401_factorial_pos (n : Nat) : 0 < k401_factorial n := by induction n with | zero => exact Nat.one_pos | succ n ih => simp [k401_factorial, Nat.mul_pos (Nat.succ_pos n) ih]
 theorem thm401_binomial_gt (n r : Nat) (h : n < r) : k402_binomial n r = 0 := by simp [k402_binomial, h]
-theorem thm401_binomial_example : k402_binomial 5 2 = 10 := rfl
-theorem thm401_catalan_example : k403_catalan 4 = 14 := rfl
+theorem thm401_binomial_example : k402_binomial 5 2 = 10 := by decide
+theorem thm401_catalan_example : k403_catalan 4 = 14 := by decide
 theorem thm401_stirlingSecond_zero_zero : k405_stirlingSecond 0 0 = 1 := rfl
 -- 420. 次の辞書順順列生成（Next Permutation アルゴリズム）
 def k420_nextPermutation (p : Array Nat) : Option (Array Nat) :=
@@ -230,12 +232,12 @@ def k420_nextPermutation (p : Array Nat) : Option (Array Nat) :=
         if p[j]! > p[i]! then
           swapIdx := j
           break
-      let mut arr := p.swap! i swapIdx
+      let mut arr := p.swapIfInBounds i swapIdx
       -- 3. i + 1 以降を反転
       let mut l := i + 1
       let mut r := n - 1
       while l < r do
-        arr := arr.swap! l r
+        arr := arr.swapIfInBounds l r
         l := l + 1
         r := r - 1
       return some arr

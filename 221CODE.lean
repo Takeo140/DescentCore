@@ -20,7 +20,7 @@ def k221_dsuFind (dsu : DSU) (x : Nat) : Nat × DSU :=
         if par == cur then (cur, p)
         else
           let (root, p') := go par f p
-          (root, p'.set! cur root)
+          (root, p'.setIfInBounds cur root)
     let (root, parent') := go x (dsu.parent.size + 1) dsu.parent
     (root, { dsu with parent := parent' })
 
@@ -33,11 +33,11 @@ def k222_dsuUnion (dsu : DSU) (x y : Nat) : DSU :=
     let sx := dsu2.size[rx]!
     let sy := dsu2.size[ry]!
     if sx < sy then
-      { parent := dsu2.parent.set! rx ry
-      , size := dsu2.size.set! ry (sx + sy) }
+      { parent := dsu2.parent.setIfInBounds rx ry
+      , size := dsu2.size.setIfInBounds ry (sx + sy) }
     else
-      { parent := dsu2.parent.set! ry rx
-      , size := dsu2.size.set! rx (sx + sy) }
+      { parent := dsu2.parent.setIfInBounds ry rx
+      , size := dsu2.size.setIfInBounds rx (sx + sy) }
 
 -- 223. Union-Find の同値連結判定
 def k223_dsuSame (dsu : DSU) (x y : Nat) : Bool × DSU :=
@@ -54,20 +54,19 @@ structure WEdge where
 -- 224. ベルマン・フォード法による単一始点最短経路長
 def k224_bellmanFord (numNodes : Nat) (edges : List WEdge) (start : Nat) : Array (Option Int) :=
   if numNodes == 0 || start >= numNodes then #[]
-  else Id.run do
-    let mut dist : Array (Option Int) := Array.replicate numNodes none
-    dist := dist.set! start (some 0)
-    for _ in [0:numNodes - 1] do
-      for e in edges do
+  else
+    let dist0 : Array (Option Int) := (Array.replicate numNodes none).setIfInBounds start (some 0)
+    (List.range (numNodes - 1)).foldl (fun dist _ =>
+      edges.foldl (fun dist e =>
         if e.src < numNodes && e.dst < numNodes then
-          match dist[e.src]! with
-          | none => pure ()
+          match dist.getD e.src none with
+          | none => dist
           | some du =>
             let cand := du + e.weight
-            match dist[e.dst]! with
-            | none => dist := dist.set! e.dst (some cand)
-            | some dv => if cand < dv then dist := dist.set! e.dst (some cand)
-    return dist
+            match dist.getD e.dst none with
+            | none => dist.setIfInBounds e.dst (some cand)
+            | some dv => if cand < dv then dist.setIfInBounds e.dst (some cand) else dist
+        else dist) dist) dist0
 
 -- 225. 負閉路検出（ベルマン・フォード追加1緩和判定）
 def k225_hasNegativeCycle (numNodes : Nat) (edges : List WEdge) (start : Nat) : Bool :=
@@ -90,7 +89,7 @@ def k226_floydWarshall (n : Nat) (edges : List WEdge) : Array (Array (Option Int
       if e.src < n && e.dst < n then
         let cur := mat[e.src]![e.dst]!
         let best := match cur with | none => some e.weight | some w => some (min w e.weight)
-        mat := mat.set! e.src (mat[e.src]!.set! e.dst best)
+        mat := mat.setIfInBounds e.src (mat[e.src]!.setIfInBounds e.dst best)
     for k in [0:n] do
       for i in [0:n] do
         for j in [0:n] do
@@ -100,7 +99,7 @@ def k226_floydWarshall (n : Nat) (edges : List WEdge) : Array (Array (Option Int
             let updated := match mat[i]![j]! with
               | none => some through
               | some dij => some (min dij through)
-            mat := mat.set! i (mat[i]!.set! j updated)
+            mat := mat.setIfInBounds i (mat[i]!.setIfInBounds j updated)
           | _, _ => pure ()
     return mat
 
@@ -123,7 +122,7 @@ def k228_hasDirectedCycle (numNodes : Nat) (edges : List (Nat × Nat)) : Bool :=
     let mut indeg := Array.replicate numNodes 0
     for (_, v) in edges do
       if v < numNodes then
-        indeg := indeg.set! v (indeg[v]! + 1)
+        indeg := indeg.setIfInBounds v (indeg[v]! + 1)
     let mut queue : List Nat := []
     for i in [0:numNodes] do
       if indeg[i]! == 0 then queue := i :: queue
@@ -139,7 +138,7 @@ def k228_hasDirectedCycle (numNodes : Nat) (edges : List (Nat × Nat)) : Bool :=
         for (src, dst) in edges do
           if src == u && dst < numNodes then
             let d := indeg[dst]! - 1
-            indeg := indeg.set! dst d
+            indeg := indeg.setIfInBounds dst d
             if d == 0 then queue := dst :: queue
     return visited < numNodes
 
@@ -149,7 +148,7 @@ def k229_isBipartite (numNodes : Nat) (adj : Array (List Nat)) : Bool :=
     let mut color : Array Int := Array.replicate numNodes (-1)
     for start in [0:numNodes] do
       if color[start]! == -1 then
-        color := color.set! start 0
+        color := color.setIfInBounds start 0
         let mut queue := [start]
         let mut fuel := numNodes * numNodes + 1
         while fuel > 0 && !queue.isEmpty do
@@ -162,7 +161,7 @@ def k229_isBipartite (numNodes : Nat) (adj : Array (List Nat)) : Bool :=
             for v in adj[u]! do
               if v < numNodes then
                 if color[v]! == -1 then
-                  color := color.set! v (1 - cu)
+                  color := color.setIfInBounds v (1 - cu)
                   queue := queue ++ [v]
                 else if color[v]! == cu then
                   return false
@@ -196,8 +195,8 @@ def k231_trieSearch (word : List Char) (t : Trie) : Bool :=
     | none => false
 
 -- 232. トライ木の前方一致（接頭辞存在）検索
-def k232_trieStartsWith (prefix : List Char) (t : Trie) : Bool :=
-  match prefix, t with
+def k232_trieStartsWith (pref : List Char) (t : Trie) : Bool :=
+  match pref, t with
   | [], _ => true
   | c :: cs, .node _ children =>
     match children.find? (fun p => p.fst == c) with
@@ -214,8 +213,8 @@ def k233_heapPush (heap : Array Int) (val : Int) : Array Int :=
       let par := (idx - 1) / 2
       if h[idx]! < h[par]! then
         let tmp := h[par]!
-        h := h.set! par h[idx]!
-        h := h.set! idx tmp
+        h := h.setIfInBounds par h[idx]!
+        h := h.setIfInBounds idx tmp
         idx := par
       else
         idx := 0
@@ -228,7 +227,7 @@ def k234_heapPop (heap : Array Int) : Option (Int × Array Int) :=
   else Id.run do
     let top := heap[0]!
     let last := heap[heap.size - 1]!
-    let mut h := heap.pop.set! 0 last
+    let mut h := heap.pop.setIfInBounds 0 last
     let mut idx := 0
     let mut done := false
     while !done do
@@ -239,8 +238,8 @@ def k234_heapPop (heap : Array Int) : Option (Int × Array Int) :=
       if r < h.size && h[r]! < h[smallest]! then smallest := r
       if smallest != idx then
         let tmp := h[idx]!
-        h := h.set! idx h[smallest]!
-        h := h.set! smallest tmp
+        h := h.setIfInBounds idx h[smallest]!
+        h := h.setIfInBounds smallest tmp
         idx := smallest
       else
         done := true
@@ -282,8 +281,8 @@ def k239_powerSet {α : Type} : List α → List (List α)
 theorem thm221_dsuSame_self_example : (k223_dsuSame (mkDSU 3) 1 1).1 = true := rfl
 theorem thm221_dsuSame_distinct_example : (k223_dsuSame (mkDSU 3) 0 1).1 = false := rfl
 theorem thm221_dsuUnion_same_example : (k223_dsuSame (k222_dsuUnion (mkDSU 3) 0 1) 0 1).1 = true := rfl
-theorem thm221_bellmanFord_zero_nodes (edges : List WEdge) (start : Nat) : k224_bellmanFord 0 edges start = #[] := rfl
-theorem thm221_bellmanFord_example : k224_bellmanFord 2 [⟨0, 1, 5⟩] 0 = #[some 0, some 5] := rfl
+theorem thm221_bellmanFord_zero_nodes (edges : List WEdge) (start : Nat) : k224_bellmanFord 0 edges start = #[] := by simp [k224_bellmanFord]
+theorem thm221_bellmanFord_example : k224_bellmanFord 2 [{ src := 0, dst := 1, weight := 5 }] 0 = #[some 0, some 5] := by decide
 -- 240. 順列生成カーネル（Permutations）
 def k240_permutations {α : Type} (xs : List α) : List (List α) :=
   let rec insertAll (x : α) : List α → List (List α)

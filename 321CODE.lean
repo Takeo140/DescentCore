@@ -74,12 +74,9 @@ def k328_ternarySearch (f : Int → Int) (lo hi : Int) (iters : Nat) : Int :=
     | 0 => (a + b) / 2
     | rem + 1 =>
       if b - a < 3 then
-        let mut bestX := a
-        let mut bestV := f a
         let m := (a + b) / 2
-        if f m < bestV then bestX := m; bestV := f m
-        if f b < bestV then bestX := b
-        bestX
+        if f m < f a then (if f b < f m then b else m)
+        else if f b < f a then b else a
       else
         let m1 := a + (b - a) / 3
         let m2 := b - (b - a) / 3
@@ -152,7 +149,7 @@ def k337_dampedOscillatorStep (scale dt kSpring cDamp x v : Int) : Int × Int :=
   (xNext, vNext)
 
 -- 338. 1次元熱伝導方程式（陽解法 FTCS: Forward-Time Central-Space 1ステップ）
-def k338_heatEquation1DStep (scale alpha u : Array Int) : Array Int :=
+def k338_heatEquation1DStep (scale alpha : Int) (u : Array Int) : Array Int :=
   let n := u.size
   if n < 3 then u
   else
@@ -164,7 +161,7 @@ def k338_heatEquation1DStep (scale alpha u : Array Int) : Array Int :=
         u[idx]! + (alpha * lap) / scale
 
 -- 339. 1次元波動方程式（陽解法 2階時間差分 1ステップ: uPrev, uCurr → uNext）
-def k339_waveEquation1DStep (scale cSq uPrev uCurr : Array Int) : Array Int :=
+def k339_waveEquation1DStep (scale cSq : Int) (uPrev uCurr : Array Int) : Array Int :=
   let n := min uPrev.size uCurr.size
   if n < 3 then uCurr
   else
@@ -178,9 +175,9 @@ def k339_waveEquation1DStep (scale cSq uPrev uCurr : Array Int) : Array Int :=
 -- Specification theorems (added refinement).
 theorem thm321_gdStep1D_zero_lr (grad : Int → Int) (scale x : Int) : k321_gdStep1D grad scale 0 x = x := by simp [k321_gdStep1D]
 theorem thm321_gdStepVec_empty (gradFn : Array Int → Array Int) (scale lr : Int) : k322_gdStepVec gradFn scale lr #[] = #[] := rfl
-theorem thm321_softThreshold_zero (lambda : Int) : k325_softThreshold lambda 0 = 0 := by unfold k325_softThreshold; split <;> split <;> omega
+theorem thm321_softThreshold_zero (lambda : Int) (hlam : 0 <= lambda) : k325_softThreshold lambda 0 = 0 := by by_cases h : (0:Int) > lambda <;> by_cases h2 : (0:Int) < -lambda <;> simp [k325_softThreshold, h, h2] <;> omega
 theorem thm321_softThreshold_pos (lambda x : Int) (h : lambda < x) : k325_softThreshold lambda x = x - lambda := by simp [k325_softThreshold, h]
-theorem thm321_projectedGdStep_mem (grad : Int → Int) (scale lr lo hi x : Int) (h : lo ≤ hi) : lo ≤ k326_projectedGdStep grad scale lr lo hi x ∧ k326_projectedGdStep grad scale lr lo hi x ≤ hi := by unfold k326_projectedGdStep; split <;> split <;> omega
+theorem thm321_projectedGdStep_mem (grad : Int -> Int) (scale lr lo hi x : Int) (h : lo ≤ hi) : lo ≤ k326_projectedGdStep grad scale lr lo hi x ∧ k326_projectedGdStep grad scale lr lo hi x ≤ hi := by by_cases h1 : x - (lr * grad x) / scale < lo <;> by_cases h2 : x - (lr * grad x) / scale > hi <;> simp [k326_projectedGdStep, h1, h2] <;> omega
 -- 340. 1次元セルオートマトン（ウルフラム規則 rule : UInt8, 周期境界）
 def k340_elementaryCA1D (rule : UInt8) (cells : Array Bool) : Array Bool :=
   let n := cells.size

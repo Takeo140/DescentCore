@@ -5,7 +5,7 @@ inductive SkiTerm where
   | K : SkiTerm
   | I : SkiTerm
   | app : SkiTerm → SkiTerm → SkiTerm
-  deriving BEq, DecidableEq, Repr
+  deriving BEq, Repr
 
 def k481_skiStep : SkiTerm → Option SkiTerm
   | .app .I x => some x
@@ -36,7 +36,7 @@ inductive LamTerm where
   | var : Nat → LamTerm
   | abs : LamTerm → LamTerm
   | app : LamTerm → LamTerm → LamTerm
-  deriving BEq, DecidableEq, Repr
+  deriving BEq, Repr
 
 def k484_lamShift (d cutoff : Int) : LamTerm → LamTerm
   | .var k =>
@@ -67,7 +67,7 @@ def k486_lamBetaStep : LamTerm → Option LamTerm
 inductive SimpleTy where
   | base : Nat → SimpleTy
   | arrow : SimpleTy → SimpleTy → SimpleTy
-  deriving BEq, DecidableEq, Repr
+  deriving BEq, Repr
 
 inductive TypedTerm where
   | var : Nat → TypedTerm
@@ -95,7 +95,7 @@ theorem k488_stlc_type_unique (ctx : List SimpleTy) (t : TypedTerm) (ty1 ty2 : S
 inductive UniTerm where
   | uvar : Nat → UniTerm
   | ucon : String → List UniTerm → UniTerm
-  deriving BEq, DecidableEq, Repr
+  deriving BEq, Repr
 
 def k489_applySubst (sub : List (Nat × UniTerm)) : UniTerm → UniTerm
   | .uvar v =>
@@ -203,7 +203,7 @@ def k497_vecAppend {α : Type} {n m : Nat} : Vec α n → Vec α m → Vec α (n
   | .cons x xs, ys =>
     let rest := k497_vecAppend xs ys
     have h : n + 1 + m = (n + m) + 1 := by omega
-    h ▸ .cons x rest
+    cast (by congr 1; omega) (Vec.cons x rest)
 
 -- 498. 有限順序型（Fin n）の境界安全性と単射埋め込み（weaken）証明
 def k498_finWeaken {n : Nat} (i : Fin n) : Fin (n + 1) :=

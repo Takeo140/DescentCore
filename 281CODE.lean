@@ -48,13 +48,15 @@ def k283_take {α : Type} : Nat → List α → List α
 theorem k283_take_length_le {α : Type} (n : Nat) (xs : List α) :
     (k283_take n xs).length ≤ xs.length := by
   induction xs generalizing n with
-  | nil => simp [k283_take]
+  | nil => cases n <;> simp [k283_take]
   | cons x xt ih =>
     cases n with
     | zero => simp [k283_take]
     | succ k =>
-      simp only [k283_take, List.length_cons]
-      exact Nat.succ_le_succ (ih k)
+      show (x :: k283_take k xt).length ≤ (x :: xt).length
+      simp only [List.length_cons]
+      have h := ih k
+      omega
 
 -- 284. リスト先頭 n 要素除去（drop）と take の長さ補完定理
 def k284_drop {α : Type} : Nat → List α → List α
@@ -68,9 +70,10 @@ theorem k284_take_drop_length {α : Type} (n : Nat) (xs : List α) :
   | nil => cases n <;> rfl
   | cons x xt ih =>
     cases n with
-    | zero => rfl
+    | zero => simp [k283_take, k284_drop]
     | succ k =>
-      simp only [k283_take, k284_drop, List.length_cons]
+      show (x :: k283_take k xt).length + (k284_drop k xt).length = (x :: xt).length
+      simp only [List.length_cons]
       have h := ih k
       omega
 
@@ -171,8 +174,7 @@ theorem k294_left_le_maxNat (a b : Nat) : a ≤ k294_maxNat a b := by
 -- 295. 最小値・最大値の双対関係（min(a, b) + max(a, b) = a + b）証明
 theorem k295_min_add_max (a b : Nat) :
     k294_minNat a b + k294_maxNat a b = a + b := by
-  unfold k294_minNat k294_maxNat
-  split <;> split <;> omega
+  by_cases h : a ≤ b <;> simp [k294_minNat, k294_maxNat, h] <;> omega
 
 -- 296. 状態機械の無操作（skip）遷移における状態不変性証明
 def k296_skipStep {State : Type} (s : State) : State := s
@@ -223,7 +225,7 @@ theorem k299_mulOneRight_sound (e : K299Expr) :
 -- Specification theorems (added refinement).
 theorem thm281_even_add_two (n : Nat) : k281_even (n + 2) = k281_even n := by simp only [k281_even, k281_odd]
 theorem thm281_odd_add_two (n : Nat) : k281_odd (n + 2) = k281_odd n := by simp only [k281_even, k281_odd]
-theorem thm281_replaceAt_nil {α : Type} (idx : Nat) (val : α) : k282_replaceAt idx val [] = [] := rfl
+theorem thm281_replaceAt_nil {α : Type} (idx : Nat) (val : α) : k282_replaceAt idx val [] = [] := by cases idx <;> rfl
 theorem thm281_take_zero {α : Type} (xs : List α) : k283_take 0 xs = [] := rfl
 theorem thm281_drop_zero {α : Type} (xs : List α) : k284_drop 0 xs = xs := rfl
 -- 300. 恒等変換カーネル（idKernel）の全域性と自己同値性証明

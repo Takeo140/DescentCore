@@ -21,7 +21,7 @@ def k161_ringPush {α : Type} (rb : RingBuf α) (x : α) : RingBuf α :=
       { rb with buf := buf', head := (rb.head + 1) % rb.cap }
 
 -- 162. リングバッファからの最古要素取り出し（FIFO pop）
-def k162_ringPop {α : Type} (rb : RingBuf α) : Option (α × RingBuf α) :=
+def k162_ringPop {α : Type} [Inhabited α] (rb : RingBuf α) : Option (α × RingBuf α) :=
   if rb.cap == 0 || rb.count == 0 then none
   else
     let v := rb.buf[rb.head]!
@@ -29,7 +29,7 @@ def k162_ringPop {α : Type} (rb : RingBuf α) : Option (α × RingBuf α) :=
     some (v, rb')
 
 -- 163. リングバッファの論理順序リスト化（古い順）
-def k163_ringToList {α : Type} (rb : RingBuf α) : List α :=
+def k163_ringToList {α : Type} [Inhabited α] (rb : RingBuf α) : List α :=
   if rb.cap == 0 then []
   else
     (List.range rb.count).map fun i =>
@@ -94,14 +94,14 @@ def k172_wrrSchedule {α : Type} (weightedItems : List (α × Nat)) : List α :=
   weightedItems.foldl (fun acc (item, w) => acc ++ List.replicate w item) []
 
 -- 173. ラウンドロビンタイムスライス実行カーネル（残余処理時間付きタスク列）
-structure Task where
+structure SchedTask where
   id : Nat
   rem : Nat
 
-def k173_roundRobin (tasks : List Task) (quantum maxTicks : Nat) : List Nat :=
+def k173_roundRobin (tasks : List SchedTask) (quantum maxTicks : Nat) : List Nat :=
   if quantum == 0 then []
   else
-    let rec go (q : List Task) (ticks : Nat) (log : List Nat) : List Nat :=
+    let rec go (q : List SchedTask) (ticks : Nat) (log : List Nat) : List Nat :=
       match ticks, q with
       | 0, _ | _, [] => log.reverse
       | t + 1, cur :: rest =>
@@ -178,7 +178,7 @@ def k179_debounceStep {α : Type} [BEq α] (threshold : Nat) (db : Debouncer α)
 
 -- Specification theorems (added refinement).
 theorem thm161_mkRingBuf_count {α : Type} (cap : Nat) (d : α) : (mkRingBuf cap d).count = 0 := rfl
-theorem thm161_ringToList_zero_cap {α : Type} (rb : RingBuf α) (h : rb.cap = 0) : k163_ringToList rb = [] := by simp [k163_ringToList, h]
+theorem thm161_ringToList_zero_cap {α : Type} [Inhabited α] (rb : RingBuf α) (h : rb.cap = 0) : k163_ringToList rb = [] := by simp [k163_ringToList, h]
 theorem thm161_ringMeanInt_empty (rb : RingBuf Int) (h : rb.count = 0) : k164_ringMeanInt rb = 0 := by simp [k164_ringMeanInt, h]
 theorem thm161_emaStep_zero_den (prev cur num : Int) : k165_emaStep prev cur num 0 = prev := rfl
 theorem thm161_emaStream_nil (num den : Int) : k166_emaStream [] num den = [] := rfl

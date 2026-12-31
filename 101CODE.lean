@@ -78,12 +78,12 @@ def k112_minArray (xs : Array Int) : Option Int :=
   else none
 
 -- 113. 配列要素の反転（インプレース相当の配列構築）
-def k113_revArray {α : Type} (xs : Array α) : Array α :=
+def k113_revArray {α : Type} [Inhabited α] (xs : Array α) : Array α :=
   let n := xs.size
   Array.ofFn (n := n) fun i => xs[n - 1 - i.val]!
 
 -- 114. 配列要素の左回転シフト
-def k114_rotLeftArray {α : Type} (xs : Array α) (k : Nat) : Array α :=
+def k114_rotLeftArray {α : Type} [Inhabited α] (xs : Array α) (k : Nat) : Array α :=
   let n := xs.size
   if n == 0 then xs
   else
@@ -130,7 +130,7 @@ theorem thm101_gadd_comm (z w : GaussInt) : k101_gadd z w = k101_gadd w z := by 
 theorem thm101_gadd_zero (z : GaussInt) : k101_gadd z ⟨0, 0⟩ = z := by cases z; simp [k101_gadd]
 theorem thm101_gmul_one (z : GaussInt) : k103_gmul z ⟨1, 0⟩ = z := by cases z; simp [k103_gmul]
 theorem thm101_gconj_conj (z : GaussInt) : k104_gconj (k104_gconj z) = z := by cases z; simp [k104_gconj]
-theorem thm101_gnormSq_nonneg (z : GaussInt) : 0 ≤ k105_gnormSq z := Int.add_nonneg (Int.mul_self_nonneg z.re) (Int.mul_self_nonneg z.im)
+theorem thm101_gnormSq_nonneg (z : GaussInt) : 0 ≤ k105_gnormSq z := Int.add_nonneg (by cases Int.le_total 0 z.re with | inl h => exact Int.mul_nonneg h h | inr h => exact Int.mul_nonneg_of_nonpos_of_nonpos h h) (by cases Int.le_total 0 z.im with | inl h => exact Int.mul_nonneg h h | inr h => exact Int.mul_nonneg_of_nonpos_of_nonpos h h)
 theorem thm101_modAdd_zero_modulus (a b : Nat) : k106_modAdd 0 a b = 0 := rfl
 -- 120. 多項式の形式微分（d/dx）
 def k120_polyDeriv (p : Poly) : Poly :=

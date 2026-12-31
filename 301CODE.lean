@@ -2,11 +2,7 @@
 -- 301. ベクトル内積（整数配列ドット積）
 def k301_dotInt (a b : Array Int) : Int :=
   let n := min a.size b.size
-  Id.run do
-    let mut acc : Int := 0
-    for i in [0:n] do
-      acc := acc + a[i]! * b[i]!
-    return acc
+  (List.range n).foldl (fun acc i => acc + a.getD i 0 * b.getD i 0) 0
 
 -- 302. ベクトル外積（3次元整数ベクトル a × b）
 def k302_cross3D (a b : Array Int) : Array Int :=
@@ -34,12 +30,7 @@ def k304_transpose (m : Array (Array Int)) : Array (Array Int) :=
 
 -- 305. 正方行列の対角和（Trace）
 def k305_trace (m : Array (Array Int)) : Int :=
-  Id.run do
-    let mut tr : Int := 0
-    for i in [0:m.size] do
-      if i < m[i]!.size then
-        tr := tr + m[i]![i]!
-    return tr
+  (List.range m.size).foldl (fun tr i => if i < (m.getD i #[]).size then tr + (m.getD i #[]).getD i 0 else tr) 0
 
 -- 306. 単位行列生成（n × n Identity Matrix）
 def k306_eye (n : Nat) : Array (Array Int) :=
@@ -169,11 +160,11 @@ def k319_lowerTriangular (m : Array (Array Int)) : Array (Array Int) :=
       if j.val ≤ i.val then row[j.val]! else 0
 
 -- Specification theorems (added refinement).
-theorem thm301_dotInt_example : k301_dotInt #[1, 2, 3] #[4, 5, 6] = 32 := rfl
+theorem thm301_dotInt_example : k301_dotInt #[1, 2, 3] #[4, 5, 6] = 32 := by decide
 theorem thm301_cross3D_example : k302_cross3D #[1, 0, 0] #[0, 1, 0] = #[0, 0, 1] := rfl
 theorem thm301_cross3D_short : k302_cross3D #[1, 2] #[3, 4, 5] = #[0, 0, 0] := rfl
 theorem thm301_transpose_empty : k304_transpose #[] = #[] := rfl
-theorem thm301_trace_example : k305_trace #[#[1, 2], #[3, 4]] = 5 := rfl
+theorem thm301_trace_example : k305_trace #[#[1, 2], #[3, 4]] = 5 := by decide
 theorem thm301_eye_zero : k306_eye 0 = #[] := rfl
 -- 320. アダマール積（要素ごとの行列積 A ⊙ B）
 def k320_hadamardMat (a b : Array (Array Int)) : Array (Array Int) :=

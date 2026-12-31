@@ -176,12 +176,10 @@ theorem k392_compiler_correct (e : ArithAst) (st : List Int) :
   induction e generalizing st with
   | lit n => rfl
   | add a b iha ihb =>
-    simp only [k392_compile, List.append_assoc, k391_execSm_append]
-    rw [iha, ihb]
+    simp only [k392_compile, List.append_assoc, k391_execSm_append, iha, ihb]
     rfl
   | mul a b iha ihb =>
-    simp only [k392_compile, List.append_assoc, k391_execSm_append]
-    rw [iha, ihb]
+    simp only [k392_compile, List.append_assoc, k391_execSm_append, iha, ihb]
     rfl
 
 -- 393. リスト逆転（reverse）と要素数保存証明
@@ -197,9 +195,7 @@ theorem k393_revAppend_length {α : Type} (xs acc : List α) :
   induction xs generalizing acc with
   | nil => simp [k393_revAppend]
   | cons x xt ih =>
-    simp only [k393_revAppend, List.length_cons]
-    rw [ih]
-    omega
+    simp only [k393_revAppend, List.length_cons, ih]; omega
 
 theorem k393_reverse_length {α : Type} (xs : List α) :
     (k393_reverse xs).length = xs.length := by

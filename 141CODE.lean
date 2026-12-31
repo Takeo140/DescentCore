@@ -208,10 +208,10 @@ def k159_crc32 (bytes : Array UInt8) : UInt32 :=
 
 -- Specification theorems (added refinement).
 theorem thm141_lcpLength_nil_left {α : Type} [BEq α] (ys : List α) : k141_lcpLength [] ys = 0 := rfl
-theorem thm141_hammingDist_example : k142_hammingDist [1, 2, 3] [1, 9, 3] = 1 := rfl
-theorem thm141_isPalindrome_example : k143_isPalindrome "racecar" = true := rfl
-theorem thm141_isPalindrome_reject : k143_isPalindrome "lean" = false := rfl
-theorem thm141_findSubString_example : k144_findSubString "hello" "ll" = some 2 := rfl
+theorem thm141_hammingDist_example : k142_hammingDist [1, 2, 3] [1, 9, 3] = 1 := by decide
+theorem thm141_isPalindrome_example : k143_isPalindrome "racecar" = true := by decide
+theorem thm141_isPalindrome_reject : k143_isPalindrome "lean" = false := by decide
+theorem thm141_findSubstring_example : k144_findSubstring "hello" "ll" = some 2 := by decide
 -- 160. チェックサム（Adler-32 簡略版：s1, s2 を 65521 で畳み込み）
 def k160_adlerLike32 (bytes : Array UInt8) : UInt32 :=
   let modBase : Nat := 65521
