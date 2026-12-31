@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 181. 単調増加飽和カウンタの単調性証明
 def k181_satInc (cap x : Nat) : Nat :=
   if x < cap then x + 1 else cap

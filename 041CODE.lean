@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 041. ベクトル内積（Dot Product）
 def k041_dotProduct (xs ys : Array Int) : Int :=
   let n := min xs.size ys.size

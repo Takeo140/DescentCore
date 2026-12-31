@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 081. 加法単位元・交換律の帰納的証明付き加算カーネル
 def k081_add : Nat → Nat → Nat
   | a, 0 => a

@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 001. 階乗（末尾再帰）
 def k001_fact (n : Nat) : Nat :=
   let rec go : Nat → Nat → Nat
@@ -56,8 +56,8 @@ def k007_extGcd (a b : Int) : Int × Int × Int :=
     (g, y1, x1 - (a / b) * y1)
 termination_by b.natAbs
 decreasing_by
-  exact Int.emod_lt_of_pos a (Int.natAbs_pos.mpr h) |> fun _ =>
-    Int.natAbs_emod_lt a h
+  exact Int.ofNat_lt.mp (by rw [Int.cast_natAbs, Int.cast_natAbs, Int.abs_of_nonneg (Int.emod_nonneg a h)]; exact Int.emod_lt a h) |> fun _ =>
+    Int.ofNat_lt.mp (by rw [Int.cast_natAbs, Int.cast_natAbs, Int.abs_of_nonneg (Int.emod_nonneg a h)]; exact Int.emod_lt a h)
 
 -- 008. 整数平方根（ニュートン法）
 def k008_isqrt (n : Nat) : Nat :=
@@ -189,7 +189,7 @@ theorem thm001_fact_five : k001_fact 5 = 120 := rfl
 theorem thm001_fib_ten : k002_fib 10 = 55 := rfl
 theorem thm001_gcd_zero_right (a : Nat) : k003_gcd a 0 = a := by simp [k003_gcd]
 theorem thm001_lcm_zero_left (b : Nat) : k004_lcm 0 b = 0 := rfl
-theorem thm001_pow_zero (b : Nat) : k005_pow b 0 = 1 := rfl
+theorem thm001_pow_zero (b : Nat) : k005_pow b 0 = 1 := by simp [k005_pow]
 theorem thm001_nextPow2_one : k017_nextPow2 1 = 1 := rfl
 -- 020. ホーナー法による多項式評価（係数リスト [a0, a1, ..., an]）
 def k020_hornerEval (coeffs : List Int) (x : Int) : Int :=

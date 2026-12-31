@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 061. 決定性有限オートマトン（DFA）実行カーネル
 structure DFA (State Sym : Type) where
   start : State

@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 141. 文字リストの共通接頭辞長（Longest Common Prefix）
 def k141_lcpLength {α : Type} [BEq α] : List α → List α → Nat
   | [], _ | _, [] => 0

@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 021. 左畳み込み（foldl）
 def k021_foldl {α β : Type} (f : β → α → β) : β → List α → β
   | acc, [] => acc

@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- ガウス整数構造体 z = re + im * i（101〜105共通）
 structure GaussInt where
   re : Int

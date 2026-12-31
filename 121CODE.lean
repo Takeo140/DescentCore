@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 121. 二分探索（昇順配列から一致インデックスを返す）
 def k121_binarySearch (xs : Array Int) (target : Int) : Option Nat :=
   let rec go (lo hi : Nat) : Option Nat :=

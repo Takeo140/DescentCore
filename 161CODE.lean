@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 固定長リングバッファ構造体（161〜164共通）
 structure RingBuf (α : Type) where
   cap : Nat
