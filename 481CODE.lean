@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 481. SKI コンビネータ論理の項定義と1ステップ弱頭部簡約（Weak Head Reduction）
 inductive SkiTerm where
   | S : SkiTerm

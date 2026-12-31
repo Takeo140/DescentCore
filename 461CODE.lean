@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 正規表現 AST 定義（461〜465共通）
 inductive Regex (α : Type) where
   | empty : Regex α                       -- ∅

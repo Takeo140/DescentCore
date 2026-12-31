@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 拡張ユークリッド互除法（モジュラ逆元・中国剰余定理の基盤）
 def egcdInt (a b : Int) : Int × Int × Int :=
   let rec go (r0 r1 s0 s1 t0 t1 : Int) (fuel : Nat) : Int × Int × Int :=

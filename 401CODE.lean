@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 401. 階乗（Factorial n!）
 def k401_factorial : Nat → Nat
   | 0 => 1

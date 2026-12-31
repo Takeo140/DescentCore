@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 2次元・3次元整数点および線分構造体（441〜460共通）
 structure Pt2 where
   x : Int
