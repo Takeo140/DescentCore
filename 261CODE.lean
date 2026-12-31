@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 261. パーサコンビネータ基盤：文字述語マッチ
 abbrev Parser (α : Type) := List Char → Option (α × List Char)
 

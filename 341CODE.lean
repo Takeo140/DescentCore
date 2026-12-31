@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 整数2乗根（標準偏差・標準化計算の補助関数）
 def isqrtNat (n : Nat) : Nat :=
   if n == 0 then 0

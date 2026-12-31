@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 281. 偶数・奇数相互再帰カーネルの排他性証明
 mutual
   def k281_even : Nat → Bool

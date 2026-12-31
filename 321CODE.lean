@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- スケール係数 S を用いた固定小数点ベースの数値最適化・力学系カーネル（321〜340共通）
 
 -- 321. 1次元最急降下法ステップ（勾配関数 grad, 学習率 lr / scale）

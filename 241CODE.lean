@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 241. 64bit ビット集合：指定位置ビットのセット（OR マスク）
 def k241_bitSet64 (mask : UInt64) (idx : UInt64) : UInt64 :=
   if idx >= 64 then mask else mask ||| (1 <<< idx)

@@ -1,4 +1,4 @@
-License Apache-2.0 Takeo Yamamoto
+-- License Apache-2.0 Takeo Yamamoto
 -- 301. ベクトル内積（整数配列ドット積）
 def k301_dotInt (a b : Array Int) : Int :=
   let n := min a.size b.size

@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 2次元整数点構造体（369〜375共通）
 structure Point2I where
   x : Int

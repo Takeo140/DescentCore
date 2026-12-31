@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- 381. モノイド畳み込みの結合律による分割統治等価性証明
 structure SimpleMonoid (α : Type) where
   op : α → α → α

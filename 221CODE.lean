@@ -1,4 +1,4 @@
-License Apache-2.0  Takeo Yamamoto
+-- License Apache-2.0  Takeo Yamamoto
 -- Union-Find（素集合データ構造, 221〜223共通）
 structure DSU where
   parent : Array Nat
