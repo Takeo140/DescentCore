@@ -168,6 +168,13 @@ def k319_lowerTriangular (m : Array (Array Int)) : Array (Array Int) :=
     Array.ofFn (n := row.size) fun j =>
       if j.val ≤ i.val then row[j.val]! else 0
 
+-- Specification theorems (added refinement).
+theorem thm301_dotInt_example : k301_dotInt #[1, 2, 3] #[4, 5, 6] = 32 := rfl
+theorem thm301_cross3D_example : k302_cross3D #[1, 0, 0] #[0, 1, 0] = #[0, 0, 1] := rfl
+theorem thm301_cross3D_short : k302_cross3D #[1, 2] #[3, 4, 5] = #[0, 0, 0] := rfl
+theorem thm301_transpose_empty : k304_transpose #[] = #[] := rfl
+theorem thm301_trace_example : k305_trace #[#[1, 2], #[3, 4]] = 5 := rfl
+theorem thm301_eye_zero : k306_eye 0 = #[] := rfl
 -- 320. アダマール積（要素ごとの行列積 A ⊙ B）
 def k320_hadamardMat (a b : Array (Array Int)) : Array (Array Int) :=
   let rows := min a.size b.size

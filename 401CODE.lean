@@ -202,6 +202,13 @@ def k419_permUnrank (n rank : Nat) : Array Nat :=
       avail := avail.eraseIdx idx
     return out
 
+-- Specification theorems (added refinement).
+theorem thm401_factorial_succ (n : Nat) : k401_factorial (n + 1) = (n + 1) * k401_factorial n := rfl
+theorem thm401_factorial_pos (n : Nat) : 0 < k401_factorial n := by induction n with | zero => exact Nat.one_pos | succ n ih => simp [k401_factorial, Nat.mul_pos (Nat.succ_pos n) ih]
+theorem thm401_binomial_gt (n r : Nat) (h : n < r) : k402_binomial n r = 0 := by simp [k402_binomial, h]
+theorem thm401_binomial_example : k402_binomial 5 2 = 10 := rfl
+theorem thm401_catalan_example : k403_catalan 4 = 14 := rfl
+theorem thm401_stirlingSecond_zero_zero : k405_stirlingSecond 0 0 = 1 := rfl
 -- 420. 次の辞書順順列生成（Next Permutation アルゴリズム）
 def k420_nextPermutation (p : Array Nat) : Option (Array Nat) :=
   let n := p.size

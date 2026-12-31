@@ -175,6 +175,12 @@ def k339_waveEquation1DStep (scale cSq uPrev uCurr : Array Int) : Array Int :=
         let lap := uCurr[idx - 1]! - 2 * uCurr[idx]! + uCurr[idx + 1]!
         2 * uCurr[idx]! - uPrev[idx]! + (cSq * lap) / scale
 
+-- Specification theorems (added refinement).
+theorem thm321_gdStep1D_zero_lr (grad : Int → Int) (scale x : Int) : k321_gdStep1D grad scale 0 x = x := by simp [k321_gdStep1D]
+theorem thm321_gdStepVec_empty (gradFn : Array Int → Array Int) (scale lr : Int) : k322_gdStepVec gradFn scale lr #[] = #[] := rfl
+theorem thm321_softThreshold_zero (lambda : Int) : k325_softThreshold lambda 0 = 0 := by unfold k325_softThreshold; split <;> split <;> omega
+theorem thm321_softThreshold_pos (lambda x : Int) (h : lambda < x) : k325_softThreshold lambda x = x - lambda := by simp [k325_softThreshold, h]
+theorem thm321_projectedGdStep_mem (grad : Int → Int) (scale lr lo hi x : Int) (h : lo ≤ hi) : lo ≤ k326_projectedGdStep grad scale lr lo hi x ∧ k326_projectedGdStep grad scale lr lo hi x ≤ hi := by unfold k326_projectedGdStep; split <;> split <;> omega
 -- 340. 1次元セルオートマトン（ウルフラム規則 rule : UInt8, 周期境界）
 def k340_elementaryCA1D (rule : UInt8) (cells : Array Bool) : Array Bool :=
   let n := cells.size

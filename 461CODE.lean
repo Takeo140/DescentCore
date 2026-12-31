@@ -327,6 +327,12 @@ def k479_kmpPrefixTable (pat : Array Char) : Array Nat :=
       pi := pi.set! i j
     return pi
 
+-- Specification theorems (added refinement).
+theorem thm461_regexNullable_star {α : Type} (r : Regex α) : k461_regexNullable (.star r) = true := rfl
+theorem thm461_regexNullable_seq {α : Type} (r1 r2 : Regex α) : k461_regexNullable (.seq r1 r2) = (k461_regexNullable r1 && k461_regexNullable r2) := rfl
+theorem thm461_regexNullable_alt {α : Type} (r1 r2 : Regex α) : k461_regexNullable (.alt r1 r2) = (k461_regexNullable r1 || k461_regexNullable r2) := rfl
+theorem thm461_regexSimplify_empty {α : Type} [BEq α] : k462_regexSimplify (Regex.empty : Regex α) = .empty := rfl
+theorem thm461_regexMatch_eps_nil {α : Type} [BEq α] : k464_regexMatch (Regex.eps : Regex α) [] = true := rfl
 -- 480. リンドン分解（Lyndon Factorization: Duval アルゴリズムによる辞書順極小語分解）
 def k480_duvalLyndonFactorization (s : Array Char) : List (Array Char) :=
   let n := s.size

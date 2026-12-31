@@ -281,6 +281,12 @@ theorem k399_merkleRoot_deterministic {H : Type} (combine : H → H → H)
     k399_merkleRoot combine t1 = k399_merkleRoot combine t2 := by
   rw [heq]
 
+-- Specification theorems (added refinement).
+theorem thm381_foldMonoid_singleton {α : Type} (m : SimpleMonoid α) (x : α) : k381_foldMonoid m [x] = x := by simp [k381_foldMonoid, m.op_e]
+theorem thm381_foldMonoid_cons {α : Type} (m : SimpleMonoid α) (x : α) (xs : List α) : k381_foldMonoid m (x :: xs) = m.op x (k381_foldMonoid m xs) := rfl
+theorem thm381_map_id {α : Type} (xs : List α) : k382_map id xs = xs := by induction xs with | nil => rfl | cons x xs ih => simp [k382_map, ih]
+theorem thm381_map_comp {α β γ : Type} (f : β → γ) (g : α → β) (xs : List α) : k382_map (f ∘ g) xs = k382_map f (k382_map g xs) := by induction xs with | nil => rfl | cons x xs ih => simp [k382_map, ih]
+theorem thm381_group_inv_e {α : Type} (g : SimpleGroup α) : g.inv g.e = g.e := by have h := g.inv_op g.e; rw [g.op_e] at h; exact h
 -- 400. 400番統合検証核：不変量保存パイプライン（正規化・モノイド畳み込み・恒等検証の合成定理）
 def k400_verifiedPipeline (lo hi : Int) (xs : List Int) : Int :=
   let clamp (x : Int) : Int :=

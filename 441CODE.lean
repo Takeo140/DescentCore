@@ -368,6 +368,10 @@ def k459_discreteVoronoiGrid (width height : Nat) (sites : Array Pt2) : Array (A
             bestIdx := s
         return bestIdx
 
+-- Specification theorems (added refinement).
+theorem thm441_inCircle2D_self (a b c : Pt2) : k441_inCircle2D a b c a = 0 := by cases a; cases b; cases c; simp [k441_inCircle2D]; ring
+theorem thm441_buildKDTree2_nil : k443_buildKDTree2 [] = .empty := rfl
+theorem thm441_kdNearest_empty (target : Pt2) : k444_kdNearest .empty target = none := rfl
 -- 460. ラマー・ダグラス・ポイカー法（Ramer-Douglas-Peucker 折れ線単純化カーネル）
 def k460_douglasPeucker (pts : Array Pt2) (epsSq : Int) : Array Pt2 :=
   let rec simplify (lo hi : Nat) (fuel : Nat) : List Pt2 :=

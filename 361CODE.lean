@@ -324,6 +324,12 @@ def k379_graphColoringCSP (nColors : Nat) (nNodes : Nat)
       tryColor 0
   backtrack 0 (Array.replicate nNodes 0)
 
+-- Specification theorems (added refinement).
+theorem thm361_firFilter_empty_coeffs (signal : Array Int) : k361_firFilter #[] signal = #[] := rfl
+theorem thm361_iirFilter_empty_signal (scale : Int) (b a : Array Int) : k362_iirFilter scale b a #[] = #[] := rfl
+theorem thm361_medianFilter_zero_window (signal : Array Int) : k363_medianFilter1D 0 signal = #[] := rfl
+theorem thm361_zeroCrossingCount_short (signal : Array Int) (h : signal.size < 2) : k364_zeroCrossingCount signal = 0 := by simp [k364_zeroCrossingCount, h]
+theorem thm361_zeroCrossingCount_example : k364_zeroCrossingCount #[1, -1, 1] = 2 := rfl
 -- 380. 整数線形不等式系（Ax ≤ b）の解検証カーネル
 def k380_verifyLinearInequalities (a : Array (Array Int)) (b x : Array Int) : Bool :=
   let m := min a.size b.size

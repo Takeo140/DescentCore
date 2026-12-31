@@ -222,6 +222,13 @@ theorem k499_curryHoward_dist {P Q R : Prop} :
     (P → Q → R) → (P → Q) → P → R :=
   fun f g p => f p (g p)
 
+-- Specification theorems (added refinement).
+theorem thm481_skiStep_I (x : SkiTerm) : k481_skiStep (.app .I x) = some x := rfl
+theorem thm481_skiStep_K (x y : SkiTerm) : k481_skiStep (.app (.app .K x) y) = some x := rfl
+theorem thm481_skiStep_S (f g x : SkiTerm) : k481_skiStep (.app (.app (.app .S f) g) x) = some (.app (.app f x) (.app g x)) := rfl
+theorem thm481_skiEval_zero_fuel (t : SkiTerm) : k482_skiEval 0 t = t := rfl
+theorem thm481_skiEval_I (x : SkiTerm) : k482_skiEval 1 (.app .I x) = x := by simp [k482_skiEval, k481_skiStep]
+theorem thm481_lamSubst_var_same (j : Nat) (s : LamTerm) : k485_lamSubst j s (.var j) = s := by simp [k485_lamSubst]
 -- 500. 500番総括メタ検証定理：不動点反復・状態不変量・結果射影の合成健全性定理
 structure VerifiedKernelSystem (State Output : Type) where
   init : State

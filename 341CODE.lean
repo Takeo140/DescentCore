@@ -245,6 +245,14 @@ def k359_markovStationary (scale : Nat) (initDist : Array Nat)
     | rem + 1 => go (k358_markovStep scale d transMat) rem
   go initDist steps
 
+-- Specification theorems (added refinement).
+theorem thm341_isqrtNat_zero : isqrtNat 0 = 0 := rfl
+theorem thm341_isqrtNat_sixteen : isqrtNat 16 = 4 := rfl
+theorem thm341_isqrtNat_seventeen : isqrtNat 17 = 4 := rfl
+theorem thm341_scaledLog2_zero_x (scale : Nat) : scaledLog2 scale 0 = 0 := rfl
+theorem thm341_meanInt_empty : k341_meanInt #[] = 0 := rfl
+theorem thm341_meanInt_example : k341_meanInt #[1, 2, 3, 4] = 2 := rfl
+theorem thm341_varianceScaled_empty (scale : Int) : k342_varianceScaled scale #[] = 0 := rfl
 -- 360. ビタビアルゴリズム（隠れマルコフモデル HMM 対数確率最大状態系列復号）
 def k360_viterbiDecode (initLogProb : Array Int) (transLogProb : Array (Array Int))
     (emitLogProb : Array (Array Int)) (obs : Array Nat) : Array Nat :=
