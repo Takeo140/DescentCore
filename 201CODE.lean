@@ -152,6 +152,13 @@ def k219_grad1D (xs : Array Int) : Array Int :=
     Array.ofFn (n := xs.size - 2) fun i =>
       xs[i.val + 2]! - xs[i.val]!
 
+-- Specification theorems (added refinement).
+theorem thm201_c64Add_comm (z w : C64) : k201_c64Add z w = k201_c64Add w z := by cases z; cases w; simp [k201_c64Add, add_comm]
+theorem thm201_c64Add_zero (z : C64) : k201_c64Add z ⟨0, 0⟩ = z := by cases z; simp [k201_c64Add]
+theorem thm201_c64Mul_one (z : C64) : k203_c64Mul z ⟨1, 0⟩ = z := by cases z; simp [k203_c64Mul]
+theorem thm201_c64Conj_conj (z : C64) : k204_c64Conj (k204_c64Conj z) = z := by cases z; simp [k204_c64Conj]
+theorem thm201_fxDiv_zero_den (scale x : Int) : k208_fxDiv scale x 0 = 0 := rfl
+theorem thm201_fxLerp_zero (scale a b : Int) : k209_fxLerp scale a b 0 = a := by simp [k209_fxLerp]
 -- 220. 配列要素のラグ付き自己相関（ラグ lag）
 def k220_autocorrLag (xs : Array Int) (lag : Nat) : Int :=
   if lag >= xs.size then 0

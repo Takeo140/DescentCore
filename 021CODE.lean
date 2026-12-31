@@ -175,6 +175,12 @@ def k039_topoSort (g : AdjGraph) : List Nat :=
   let _ := inDeg
   go nodes [] (nodes.length + 1)
 
+-- Specification theorems (added refinement).
+theorem thm021_foldl_append {α β : Type} (f : β → α → β) (init : β) (xs ys : List α) : k021_foldl f init (xs ++ ys) = k021_foldl f (k021_foldl f init xs) ys := by induction xs generalizing init with | nil => rfl | cons x xs ih => exact ih (init := f init x)
+theorem thm021_map_append {α β : Type} (f : α → β) (xs ys : List α) : k023_map f (xs ++ ys) = k023_map f xs ++ k023_map f ys := by induction xs with | nil => rfl | cons x xs ih => simp [k023_map, ih]
+theorem thm021_filter_append {α : Type} (p : α → Bool) (xs ys : List α) : k024_filter p (xs ++ ys) = k024_filter p xs ++ k024_filter p ys := by induction xs with | nil => rfl | cons x xs ih => by_cases h : p x <;> simp [k024_filter, h, ih]
+theorem thm021_zip_nil_left {α β : Type} (ys : List β) : k025_zip ([] : List α) ys = [] := rfl
+theorem thm021_reverse_singleton {α : Type} (x : α) : k026_reverse [x] = [x] := rfl
 -- 040. 連結成分分解（無向グラフ想定）
 def k040_connectedComponents (g : AdjGraph) : List (List Nat) :=
   let nodes := g.map Prod.fst

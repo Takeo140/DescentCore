@@ -186,6 +186,12 @@ def k139_inversionCount (xs : Array Int) : Nat :=
           cnt := cnt + 1
     return cnt
 
+-- Specification theorems (added refinement).
+theorem thm121_binarySearch_empty (target : Int) : k121_binarySearch #[] target = none := by simp [k121_binarySearch]
+theorem thm121_lowerBound_empty (target : Int) : k122_lowerBound #[] target = 0 := by simp [k122_lowerBound]
+theorem thm121_quickSort_example : k125_quickSort [3, 1, 2, 1] = [1, 1, 2, 3] := rfl
+theorem thm121_kthSmallest_example : k126_kthSmallest [3, 1, 2] 1 = some 2 := rfl
+theorem thm121_dedupSorted_example : k127_dedupSorted [1, 1, 2, 2, 3] = [1, 2, 3] := rfl
 -- 140. 投票多数決アルゴリズム（Boyer-Moore Majority Vote）
 def k140_majorityCandidate {α : Type} [BEq α] (xs : List α) : Option α :=
   let step : Option α × Nat → α → Option α × Nat

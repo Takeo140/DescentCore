@@ -396,6 +396,12 @@ def k079_kalmanStep (st : KF1D) (z q r : Float) : KF1D :=
   let pNew := (1.0 - k) * pPred
   { x := xNew, p := pNew }
 
+-- Specification theorems (added refinement).
+theorem thm061_runDFA_nil {State Sym : Type} (m : DFA State Sym) : k061_runDFA m [] = m.accept m.start := rfl
+theorem thm061_runMoore_nil {State In Out : Type} (m : Moore State In Out) : k063_runMoore m [] = [m.out m.init] := rfl
+theorem thm061_runMealy_nil {State In Out : Type} (m : Mealy State In Out) : k064_runMealy m [] = [] := rfl
+theorem thm061_balancedParens_example : k065_balancedParens "([{}])" = true := rfl
+theorem thm061_balancedParens_reject : k065_balancedParens "([)]" = false := rfl
 -- 080. ラムダ計算項の捕獲回避ベータ簡約1ステップ（最左最外簡約）
 inductive Lam where
   | var : String → Lam

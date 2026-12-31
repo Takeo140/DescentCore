@@ -145,6 +145,14 @@ def k259_encodeULEB128 (n : Nat) : List UInt8 :=
       else (byte ||| 0x80) :: go next f
   go n 16
 
+-- Specification theorems (added refinement).
+theorem thm241_bitSet64_out_of_range (mask : UInt64) : k241_bitSet64 mask 64 = mask := rfl
+theorem thm241_bitClear64_out_of_range (mask : UInt64) : k242_bitClear64 mask 64 = mask := rfl
+theorem thm241_bitTest64_out_of_range (mask : UInt64) : k244_bitTest64 mask 64 = false := rfl
+theorem thm241_bitTest64_example : k244_bitTest64 8 3 = true := rfl
+theorem thm241_lowestSetBit64_zero : k245_lowestSetBit64 0 = 0 := rfl
+theorem thm241_clz64_one : k247_clz64 1 = 63 := rfl
+theorem thm241_ctz64_eight : k248_ctz64 8 = 3 := rfl
 -- 260. LEB128 バイト列のデコード（消費バイト数付き）
 def k260_decodeULEB128 (bytes : List UInt8) : Option (Nat × List UInt8) :=
   let rec go (bs : List UInt8) (shift acc fuel : Nat) : Option (Nat × List UInt8) :=

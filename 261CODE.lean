@@ -326,6 +326,12 @@ def k279_jdepth : JVal → Nat
   | .jarr xs => 1 + xs.foldl (fun acc x => max acc (k279_jdepth x)) 0
   | .jobj fs => 1 + fs.foldl (fun acc (_, v) => max acc (k279_jdepth v)) 0
 
+-- Specification theorems (added refinement).
+theorem thm261_satisfy_nil (p : Char → Bool) : k261_satisfy p [] = none := rfl
+theorem thm261_satisfy_cons_of_true (p : Char → Bool) (c : Char) (cs : List Char) (h : p c = true) : k261_satisfy p (c :: cs) = some (c, cs) := by simp [k261_satisfy, h]
+theorem thm261_satisfy_cons_of_false (p : Char → Bool) (c : Char) (cs : List Char) (h : p c = false) : k261_satisfy p (c :: cs) = none := by simp [k261_satisfy, h]
+theorem thm261_many_nil {α : Type} (p : Parser α) : k262_many p [] = ([], []) := rfl
+theorem thm261_parseExpr_lit : k263_parseExpr [.num 42] = some (.lit 42, []) := rfl
 -- 280. S式から逆ポーランド命令列への構文指向トランスパイラ
 def k280_sexpToRpn : Sexp → Option (List String)
   | .atom a => some [a]

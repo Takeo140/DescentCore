@@ -220,6 +220,12 @@ theorem k299_mulOneRight_sound (e : K299Expr) :
     k299_eval (k299_mulOneRight e) = k299_eval e := by
   simp [k299_mulOneRight, k299_eval]
 
+-- Specification theorems (added refinement).
+theorem thm281_even_add_two (n : Nat) : k281_even (n + 2) = k281_even n := by simp only [k281_even, k281_odd]
+theorem thm281_odd_add_two (n : Nat) : k281_odd (n + 2) = k281_odd n := by simp only [k281_even, k281_odd]
+theorem thm281_replaceAt_nil {α : Type} (idx : Nat) (val : α) : k282_replaceAt idx val [] = [] := rfl
+theorem thm281_take_zero {α : Type} (xs : List α) : k283_take 0 xs = [] := rfl
+theorem thm281_drop_zero {α : Type} (xs : List α) : k284_drop 0 xs = xs := rfl
 -- 300. 恒等変換カーネル（idKernel）の全域性と自己同値性証明
 def k300_idKernel {α : Type} (x : α) : α := x
 

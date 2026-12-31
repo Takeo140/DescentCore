@@ -278,6 +278,12 @@ def k239_powerSet {α : Type} : List α → List (List α)
     let sub := k239_powerSet xs
     sub ++ sub.map (fun s => x :: s)
 
+-- Specification theorems (added refinement).
+theorem thm221_dsuSame_self_example : (k223_dsuSame (mkDSU 3) 1 1).1 = true := rfl
+theorem thm221_dsuSame_distinct_example : (k223_dsuSame (mkDSU 3) 0 1).1 = false := rfl
+theorem thm221_dsuUnion_same_example : (k223_dsuSame (k222_dsuUnion (mkDSU 3) 0 1) 0 1).1 = true := rfl
+theorem thm221_bellmanFord_zero_nodes (edges : List WEdge) (start : Nat) : k224_bellmanFord 0 edges start = #[] := rfl
+theorem thm221_bellmanFord_example : k224_bellmanFord 2 [⟨0, 1, 5⟩] 0 = #[some 0, some 5] := rfl
 -- 240. 順列生成カーネル（Permutations）
 def k240_permutations {α : Type} (xs : List α) : List (List α) :=
   let rec insertAll (x : α) : List α → List (List α)

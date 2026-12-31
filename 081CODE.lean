@@ -363,6 +363,12 @@ def k099_matches (r : VRegex) : List Char → Bool
 theorem k099_matches_nil (r : VRegex) :
     k099_matches r [] = k099_nullable r := rfl
 
+-- Specification theorems (added refinement).
+theorem thm081_add_succ_left (a b : Nat) : k081_add (a + 1) b = k081_add a b + 1 := by induction b with | zero => rfl | succ b ih => simp [k081_add, ih]
+theorem thm081_add_comm (a b : Nat) : k081_add a b = k081_add b a := by induction b with | zero => simp [k081_add, k081_zero_add] | succ b ih => simp [k081_add, thm081_add_succ_left, ih]
+theorem thm081_double_eq_two_mul (n : Nat) : k082_double n = 2 * n := by simp [k082_double]; omega
+theorem thm081_factSpec_pos (n : Nat) : 0 < k083_factSpec n := by induction n with | zero => exact Nat.one_pos | succ n ih => simp [k083_factSpec, Nat.mul_pos (Nat.succ_pos n) ih]
+theorem thm081_map_append {α β : Type} (f : α → β) (xs ys : List α) : k086_map f (xs ++ ys) = k086_map f xs ++ k086_map f ys := by induction xs with | nil => rfl | cons x xs ih => simp [k086_map, ih]
 -- 100. 決定性・全域・冪等な正規化計算核（idempotent normalizer）の証明
 def k100_clamp (lo hi x : Nat) : Nat :=
   if x < lo then lo

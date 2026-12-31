@@ -125,6 +125,13 @@ def k119_polyMul (p q : Poly) : Poly :=
     | c :: rest => k116_polyAdd (k118_polyMulTerm c idx q) (go (idx + 1) rest)
   k115_polyTrim (go 0 p)
 
+-- Specification theorems (added refinement).
+theorem thm101_gadd_comm (z w : GaussInt) : k101_gadd z w = k101_gadd w z := by cases z; cases w; simp [k101_gadd, Int.add_comm]
+theorem thm101_gadd_zero (z : GaussInt) : k101_gadd z ⟨0, 0⟩ = z := by cases z; simp [k101_gadd]
+theorem thm101_gmul_one (z : GaussInt) : k103_gmul z ⟨1, 0⟩ = z := by cases z; simp [k103_gmul]
+theorem thm101_gconj_conj (z : GaussInt) : k104_gconj (k104_gconj z) = z := by cases z; simp [k104_gconj]
+theorem thm101_gnormSq_nonneg (z : GaussInt) : 0 ≤ k105_gnormSq z := Int.add_nonneg (Int.mul_self_nonneg z.re) (Int.mul_self_nonneg z.im)
+theorem thm101_modAdd_zero_modulus (a b : Nat) : k106_modAdd 0 a b = 0 := rfl
 -- 120. 多項式の形式微分（d/dx）
 def k120_polyDeriv (p : Poly) : Poly :=
   match p with

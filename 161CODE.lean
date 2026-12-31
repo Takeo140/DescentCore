@@ -176,6 +176,13 @@ def k179_debounceStep {α : Type} [BEq α] (threshold : Nat) (db : Debouncer α)
   let comm' := if streak' ≥ threshold then cand' else db.committed
   { candidate := cand', streak := streak', committed := comm' }
 
+-- Specification theorems (added refinement).
+theorem thm161_mkRingBuf_count {α : Type} (cap : Nat) (d : α) : (mkRingBuf cap d).count = 0 := rfl
+theorem thm161_ringToList_zero_cap {α : Type} (rb : RingBuf α) (h : rb.cap = 0) : k163_ringToList rb = [] := by simp [k163_ringToList, h]
+theorem thm161_ringMeanInt_empty (rb : RingBuf Int) (h : rb.count = 0) : k164_ringMeanInt rb = 0 := by simp [k164_ringMeanInt, h]
+theorem thm161_emaStep_zero_den (prev cur num : Int) : k165_emaStep prev cur num 0 = prev := rfl
+theorem thm161_emaStream_nil (num den : Int) : k166_emaStream [] num den = [] := rfl
+theorem thm161_emaStream_singleton (x num den : Int) : k166_emaStream [x] num den = [x] := rfl
 -- 180. 2状態ヒステリシス比較器（シュミットトリガ型ノイズ耐性判定）
 def k180_schmittTrigger (lowThresh highThresh : Int) (state : Bool) (val : Int) : Bool :=
   if state then

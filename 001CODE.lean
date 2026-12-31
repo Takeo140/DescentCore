@@ -184,6 +184,13 @@ def k019_toBase (base n : Nat) : List Nat :=
         else (m % base) :: go (m / base) f
     if n = 0 then [0] else go n (n + 1)
 
+-- Specification theorems (added refinement).
+theorem thm001_fact_five : k001_fact 5 = 120 := rfl
+theorem thm001_fib_ten : k002_fib 10 = 55 := rfl
+theorem thm001_gcd_zero_right (a : Nat) : k003_gcd a 0 = a := by simp [k003_gcd]
+theorem thm001_lcm_zero_left (b : Nat) : k004_lcm 0 b = 0 := rfl
+theorem thm001_pow_zero (b : Nat) : k005_pow b 0 = 1 := rfl
+theorem thm001_nextPow2_one : k017_nextPow2 1 = 1 := rfl
 -- 020. ホーナー法による多項式評価（係数リスト [a0, a1, ..., an]）
 def k020_hornerEval (coeffs : List Int) (x : Int) : Int :=
   coeffs.foldr (fun c acc => c + x * acc) 0

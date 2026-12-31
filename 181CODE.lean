@@ -291,6 +291,13 @@ theorem k199_modTick_bound (period state : Nat) (hp : 0 < period) :
   simp [k199_modTick, hne]
   exact Nat.mod_lt _ hp
 
+-- Specification theorems (added refinement).
+theorem thm181_satInc_le_max (cap x : Nat) : k181_satInc cap x ≤ max cap x := by unfold k181_satInc; split <;> omega
+theorem thm181_satSub_self (a : Nat) : k182_satSub a a = 0 := by simp [k182_satSub]
+theorem thm181_relu_nonneg (x : Int) : 0 ≤ k183_relu x := by unfold k183_relu; split <;> omega
+theorem thm181_absInt_neg (x : Int) : k184_absInt (-x) = k184_absInt x := by unfold k184_absInt; split <;> split <;> omega
+theorem thm181_lcgStep_zero_modulus (a c seed : Nat) : k185_lcgStep a c 0 seed = 0 := rfl
+theorem thm181_gnormSq_nonneg (z : VGauss) : 0 ≤ k187_gnormSq z := Int.add_nonneg (Int.mul_self_nonneg z.re) (Int.mul_self_nonneg z.im)
 -- 200. 決定性全域正規化関数（下限・上限クランプ）の境界・単調性統合証明
 def k200_normalize (lo hi x : Int) : Int :=
   if x < lo then lo

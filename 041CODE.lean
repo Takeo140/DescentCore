@@ -188,6 +188,12 @@ def k059_lcsLength {α : Type} [BEq α] (xs ys : Array α) : Nat :=
       prev := cur
     return prev[m]!
 
+-- Specification theorems (added refinement).
+theorem thm041_dot_nil_left (ys : List Int) : k041_dot [] ys = 0 := rfl
+theorem thm041_dot_example : k041_dot [1, 2, 3] [4, 5, 6] = 32 := rfl
+theorem thm041_normSq_example : k043_normSq [3, 4] = 25 := rfl
+theorem thm041_vecAdd_example : k045_vecAdd [1, 2] [3, 4] = [4, 6] := rfl
+theorem thm041_transpose_nil : k046_transpose [] = [] := rfl
 -- 060. レーベンシュタイン距離（編集距離 DP）
 def k060_editDistance {α : Type} [BEq α] (xs ys : Array α) : Nat :=
   Id.run do
