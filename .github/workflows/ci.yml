@@ -49,7 +49,7 @@ jobs:
           echo "== PhysAIKernel.lean =="
           time lean PhysAIKernel.lean 2>&1 | tee -a build.log
           ! grep -q "declaration uses 'sorry'" build.log
-          for f in [0-9][0-9][0-9]CODE.lean; do echo "== $$f =="; lean "$$f" 2>&1 | tee -a build.log; done
+          for f in [0-9][0-9][0-9]CODE.lean; do echo "== $f =="; lean "$f" 2>&1 | tee -a build.log; done
           ! grep -q "declaration uses 'sorry'" build.log
           echo "ALL OK"
 
