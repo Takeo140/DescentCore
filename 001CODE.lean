@@ -56,8 +56,8 @@ def k007_extGcd (a b : Int) : Int × Int × Int :=
     (g, y1, x1 - (a / b) * y1)
 termination_by b.natAbs
 decreasing_by
-  exact Int.ofNat_lt.mp (by rw [Int.cast_natAbs, Int.cast_natAbs, Int.abs_of_nonneg (Int.emod_nonneg a h)]; exact Int.emod_lt a h) |> fun _ =>
-    Int.ofNat_lt.mp (by rw [Int.cast_natAbs, Int.cast_natAbs, Int.abs_of_nonneg (Int.emod_nonneg a h)]; exact Int.emod_lt a h)
+  exact (by have h1 := Int.emod_nonneg a h; have h2 := Int.emod_lt a h; omega) |> fun _ =>
+    (by have h1 := Int.emod_nonneg a h; have h2 := Int.emod_lt a h; omega)
 
 -- 008. 整数平方根（ニュートン法）
 def k008_isqrt (n : Nat) : Nat :=
